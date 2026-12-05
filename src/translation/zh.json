@@ -1,0 +1,30 @@
+{
+  "app": {
+    "title": "学校收入管理系统"
+  },
+  "menu": {
+    "dashboard": "仪表板",
+    "users": "用户管理",
+    "students": "学生管理",
+    "guardians": "监护人管理",
+    "invoices": "发票管理",
+    "settings": "设置"
+  },
+  "common": {
+    "search": "搜索",
+    "save": "保存",
+    "cancel": "取消",
+    "edit": "编辑",
+    "delete": "删除",
+    "loading": "加载中..."
+  },
+  "auth": {
+    "login": "登录",
+    "email": "电子邮箱",
+    "password": "密码"
+  },
+
+  "breadcrumb": {
+  "pages": "页面"
+}
+}

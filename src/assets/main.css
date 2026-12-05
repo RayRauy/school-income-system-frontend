@@ -1,35 +1,59 @@
+
 @import './base.css';
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
 #app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  font-weight: normal;
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
 }
 
-a,
-.green {
+html {
+  background: #f5f7fb;
+}
+
+body {
+  min-height: 100vh;
+  display: block;
+  background: #f5f7fb;
+  color: #17243b;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+#app {
+  min-height: 100vh;
+  display: block;
+}
+
+/* Links */
+a {
   text-decoration: none;
-  color: hsla(160, 100%, 37%, 1);
-  transition: 0.4s;
-  padding: 3px;
+  color: inherit;
 }
 
-@media (hover: hover) {
-  a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
-  }
+/* Form elements */
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
-@media (min-width: 1024px) {
-  body {
-    display: flex;
-    place-items: center;
-  }
+button {
+  cursor: pointer;
+}
 
-  #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
-  }
+/* Images */
+img {
+  display: block;
+  max-width: 100%;
 }
