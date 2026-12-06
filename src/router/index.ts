@@ -12,6 +12,12 @@ import UserUpdateView from "@/views/user/UserUpdateView.vue";
 import RoleView from "@/views/role/RoleView.vue";
 import RoleCreateView from "@/views/role/RoleCreateView.vue";
 import RoleUpdateView from "@/views/role/RoleUpdateView.vue";
+import GuardianTypeCreateView from "@/views/guardianType/GuardianTypeCreateView.vue";
+import GuardianTypeUpdateView from "@/views/guardianType/GuardianTypeUpdateView.vue";
+
+import GuardianView from "@/views/guardian/GuardianView.vue";
+import GuardianCreateView from "@/views/guardian/GuardianCreateView.vue";
+import GuardianUpdateView from "@/views/guardian/GuardianUpdateView.vue" ;
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -35,6 +41,16 @@ const router = createRouter({
       name: "guardian-type",
       component: GuardianTypeView,
     },
+    {
+    path: '/guardian-type/create',
+    name: "guardian-type-create",
+    component: GuardianTypeCreateView,
+    },
+    {
+    path: '/guardian-type/:id/edit',
+    name: "guardian-type-update",
+    component: GuardianTypeUpdateView,
+    },
 
     // User management
     {
@@ -51,6 +67,22 @@ const router = createRouter({
       path: "/users/edit/:id",
       name: "user-update",
       component: UserUpdateView,
+    },
+
+    {
+      path: '/guardians',
+      name: 'guardians',
+      component: GuardianView,
+    },
+    {
+      path: '/guardians/create',
+      name: 'guardian-create',
+      component: GuardianCreateView,
+    },
+    {
+      path: '/guardians/update/:id',
+      name: 'guardian-update',
+      component: GuardianUpdateView,
     },
 
     // Role management
