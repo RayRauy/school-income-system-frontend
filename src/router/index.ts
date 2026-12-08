@@ -78,7 +78,7 @@ const router = createRouter({
 
     // User management
     {
-      path: "/users",
+      path: "/user",
       name: "users",
       component: UserView,
     },
@@ -94,8 +94,8 @@ const router = createRouter({
     },
 
     {
-      path: '/guardians',
-      name: 'guardians',
+      path: '/guardian',
+      name: 'guardian',
       component: GuardianView,
     },
     {
@@ -111,8 +111,8 @@ const router = createRouter({
 
     // Role management
     {
-      path: "/roles",
-      name: "roles",
+      path: "/role",
+      name: "role",
       component: RoleView,
     },
     {
