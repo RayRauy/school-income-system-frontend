@@ -2,21 +2,21 @@ import { defineStore } from "pinia";
 import type { LoginModel } from "@/model/login.model";
 import type { UserModel } from "@/model/user.model";
 
-export const useAuthStore = defineStore("auth" , {
-  state:() => ({
+export const useAuthStore = defineStore("auth", {
+  state: () => ({
     accessToken: localStorage.getItem("accessToken") || "",
     refreshToken: localStorage.getItem("refreshToken") || "",
 
-    user: JSON.parse(
-      localStorage.getItem("user") || "null",
-    )as UserModel | null,
+    user: JSON.parse(localStorage.getItem("user") || "null") as UserModel | null,
   }),
+
   getters: {
     isAuthenticated: (state) => !!state.accessToken,
+    hasRefreshToken: (state) => !!state.refreshToken,
   },
 
   actions: {
-    setAuth(response: LoginModel){
+    setAuth(response: LoginModel) {
       this.accessToken = response.accessToken;
       this.refreshToken = response.refreshToken;
       this.user = response.user;
@@ -24,10 +24,9 @@ export const useAuthStore = defineStore("auth" , {
       localStorage.setItem("accessToken", response.accessToken);
       localStorage.setItem("refreshToken", response.refreshToken);
       localStorage.setItem("user", JSON.stringify(response.user));
-    
     },
 
-    logout(){
+    logout() {
       this.accessToken = "";
       this.refreshToken = "";
       this.user = null;
@@ -38,7 +37,3 @@ export const useAuthStore = defineStore("auth" , {
     },
   },
 });
-
-
-
-

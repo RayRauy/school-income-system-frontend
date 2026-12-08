@@ -1,5 +1,5 @@
-
 import { createRouter, createWebHistory } from "vue-router";
+import { useAuthStore } from "@/stores/auth";
 
 import LoginView from "@/views/LoginView.vue";
 import DashboardView from "@/views/DashboardView.vue";
@@ -17,7 +17,7 @@ import GuardianTypeUpdateView from "@/views/guardianType/GuardianTypeUpdateView.
 
 import GuardianView from "@/views/guardian/GuardianView.vue";
 import GuardianCreateView from "@/views/guardian/GuardianCreateView.vue";
-import GuardianUpdateView from "@/views/guardian/GuardianUpdateView.vue" ;
+import GuardianUpdateView from "@/views/guardian/GuardianUpdateView.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -42,14 +42,14 @@ const router = createRouter({
       component: GuardianTypeView,
     },
     {
-    path: '/guardian-type/create',
-    name: "guardian-type-create",
-    component: GuardianTypeCreateView,
+      path: "/guardian-type/create",
+      name: "guardian-type-create",
+      component: GuardianTypeCreateView,
     },
     {
-    path: '/guardian-type/:id/edit',
-    name: "guardian-type-update",
-    component: GuardianTypeUpdateView,
+      path: "/guardian-type/:id/edit",
+      name: "guardian-type-update",
+      component: GuardianTypeUpdateView,
     },
 
     // User management
@@ -70,18 +70,18 @@ const router = createRouter({
     },
 
     {
-      path: '/guardians',
-      name: 'guardians',
+      path: "/guardians",
+      name: "guardians",
       component: GuardianView,
     },
     {
-      path: '/guardians/create',
-      name: 'guardian-create',
+      path: "/guardians/create",
+      name: "guardian-create",
       component: GuardianCreateView,
     },
     {
-      path: '/guardians/update/:id',
-      name: 'guardian-update',
+      path: "/guardians/update/:id",
+      name: "guardian-update",
       component: GuardianUpdateView,
     },
 
@@ -110,4 +110,18 @@ const router = createRouter({
   ],
 });
 
+router.beforeEach((to) => {
+  console.log(to);
+  const authStore = useAuthStore();
+
+  // Conditionally redirect to the login page if the user is not authenticated
+
+  if (!to.meta.public && !authStore.hasRefreshToken && authStore.refreshToken === "") {
+    return { name: "login" };
+  }
+
+  if (to.name === "login" && authStore.isAuthenticated && authStore.hasRefreshToken) {
+    return { name: "dashboard" };
+  }
+});
 export default router;
