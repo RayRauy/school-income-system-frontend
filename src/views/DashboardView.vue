@@ -1,410 +1,433 @@
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { useI18n } from "vue-i18n";
-
-const { t, locale } = useI18n();
-
-function changeLanguage(language: "en" | "km" | "zh") {
-  locale.value = language;
-  localStorage.setItem("language", language);
-}
 const router = useRouter()
-const activeMenu = ref('Dashboard')
 
+const notificationOpen = ref(false)
+
+interface DashboardSummary {
+  totalStudents: number
+  totalTeachers: number
+  totalCourses: number
+  unpaidInvoices: number
+  totalRevenue: number
+}
+
+interface Reminder {
+  id: number
+  studentName: string
+  invoiceNo: string
+  amount: number
+  dueDate: string
+  status: 'Overdue' | 'Pending'
+}
+
+// Connect these values to your backend API later.
+const summary = ref<DashboardSummary>({
+  totalStudents: 0,
+  totalTeachers: 0,
+  totalCourses: 0,
+  unpaidInvoices: 0,
+  totalRevenue: 0,
+})
+
+const reminders = ref<Reminder[]>([])
 
 const menuItems = [
-  { name: "Dashboard", icon: "▦", path: "/dashboard" },
-  { name: "Students", icon: "♙", path: "/students" },
-  { name: "Invoices", icon: "▤", path: "/invoices" },
-  { name: "Payments", icon: "＄", path: "/payments" },
-  { name: "Guardians", icon: "♧", path: "/guardians" },
-  { name: "Guardian Type", icon: "♧", path: "/guardian-type" },
-  { name: "Reports", icon: "▥", path: "/reports" },
-  { name: "Users", icon: "♙", path: "/users" },
-  { name: "Roles", icon: "⚙", path: "/roles" },
-];
+  // { name: 'Dashboard', icon: '▦', path: '/dashboard' },
+  { name: 'Students', icon: '♙', path: '/student' },
+  { name: 'Teachers', icon: '♟', path: '/teacher' },
+  { name: 'Guardians', icon: '♧', path: '/guardian' },
+  { name: 'Courses', icon: '▤', path: '/course' },
+  { name: 'Invoices', icon: '▧', path: '/invoice' },
+  { name: 'Reports', icon: '▥', path: '/report' },
+  { name: 'Students', icon: '♙', path: '/student' },
+  { name: 'Guardian Type', icon: '♙', path: '/guardian-type' },
+  { name: 'Student Guardian', icon: '♙', path: '/student-guardian'},
+  { name: 'Users', icon: '♙', path: '/user'},
+  { name: 'Roles', icon: '♙', path: '/role'},
+  { name: 'Invoice Details', icon: '♙', path: '/invoice-detail'},
+  { name: 'Course Teacher', icon: '♙', path: '/course-teacher' },
+]
 
+const quickAccess = [
+  { name: 'Add Student', icon: '♙', path: '/student/create' },
+  { name: 'Add Teacher', icon: '♟', path: '/teacher/create' },
+  { name: 'Create Invoice', icon: '▧', path: '/invoice/create' },
+  { name: 'View Reports', icon: '▥', path: '/report' },
+]
 
-const payments = ref([
-  { id: 'INV-2026-001', student: 'Sok Dara', initials: 'SD', course: 'English Level 1', date: 'Oct 19, 2026', amount: 120, status: 'Paid' },
-  { id: 'INV-2026-002', student: 'Chan Sreymom', initials: 'CS', course: 'English Level 2', date: 'Oct 19, 2026', amount: 150, status: 'Pending' },
-  { id: 'INV-2026-003', student: 'Kim Vicheka', initials: 'KV', course: 'Chinese Level 1', date: 'Oct 18, 2026', amount: 100, status: 'Paid' },
-  { id: 'INV-2026-004', student: 'Lim Sophea', initials: 'LS', course: 'English Level 3', date: 'Oct 18, 2026', amount: 130, status: 'Overdue' },
-  { id: 'INV-2026-005', student: 'Meas Ratha', initials: 'MR', course: 'Computer Basic', date: 'Oct 17, 2026', amount: 90, status: 'Paid' },
-])
-
-const searchTerm = ref('')
-const selectedStatus = ref('All')
-
-const filteredPayments = computed(() => {
-  return payments.value.filter((payment) => {
-    const matchesSearch =
-      payment.student.toLowerCase().includes(searchTerm.value.toLowerCase()) ||
-      payment.id.toLowerCase().includes(searchTerm.value.toLowerCase())
-
-    const matchesStatus =
-      selectedStatus.value === 'All' ||
-      payment.status === selectedStatus.value
-
-    return matchesSearch && matchesStatus
-  })
-})
+const goTo = (path: string) => {
+  router.push(path)
+}
 
 const formatMoney = (amount: number) =>
   new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
-    maximumFractionDigits: 0,
   }).format(amount)
 
-
-function navigateTo(item: { name: string; path: string }) {
-  activeMenu.value = item.name;
-  router.push(item.path);
+const toggleNotifications = () => {
+  notificationOpen.value = !notificationOpen.value
 }
 
+const closeNotifications = () => {
+  notificationOpen.value = false
+}
 
-function logout() {
-  router.push('/login')
+const openInvoices = () => {
+  closeNotifications()
+  goTo('/invoice')
 }
 </script>
 
 <template>
   <div class="dashboard-layout">
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-logo">O</div>
-        <div class="brand-text">
-          <h2>Ocean Center</h2>
-          <span>Management System</span>
-        </div>
+
+    <!-- LEFT SIDEBAR -->
+    
+<!-- LEFT SIDEBAR -->
+<aside class="sidebar">
+
+  <!-- School picture -->
+  <div class="sidebar-header">
+    <img
+      src="@/assets/photo/OSLC Logo (remove bg).webp"
+      alt="OSLC School Logo"
+      class="school-logo"
+    />
+  </div>
+
+  <!-- Main menu -->
+  <!-- <div class="menu-label">MAIN MENU</div> -->
+
+  <nav class="sidebar-menu">
+    <button
+      v-for="item in menuItems"
+      :key="item.name"
+      class="menu-item"
+      :class="{ active: item.name === 'Dashboard' }"
+      @click="goTo(item.path)"
+    >
+      <span class="menu-icon">{{ item.icon }}</span>
+      <span>{{ item.name }}</span>
+    </button>
+  </nav>
+
+  <!-- Bottom section -->
+  <div class="sidebar-bottom">
+
+    <div class="sidebar-help">
+      <div class="help-icon">?</div>
+      <div>
+        <strong>Need Help?</strong>
+        <p>Contact your administrator</p>
       </div>
+    </div>
 
-      <div class="menu-label">MAIN MENU</div>
+    <button class="logout-button" @click="router.push('/login')">
+      <span>⇥</span>
+      Logout
+    </button>
 
-      <nav class="navigation">
-        <button
-          v-for="item in menuItems"
-          :key="item.name"
-          class="nav-item"
-          :class="{ active: activeMenu === item.name }"
-          @click="navigateTo(item)"
-        >
-          <span class="nav-icon">{{ item.icon }}</span>
-          <span>{{ item.name }}</span>
-          <span v-if="item.name === 'Invoices'" class="nav-arrow">›</span>
-        </button>
-      </nav>
+  </div>
 
-      <div class="sidebar-bottom">
-        <div class="help-card">
-          <div class="help-icon">?</div>
-          <h4>Need help?</h4>
-          <p>Contact your system administrator for support.</p>
-        </div>
+</aside>
 
-        <button class="nav-item settings-button" @click="logout">
-          <span class="nav-icon">↪</span>
-          <span>Log out</span>
-        </button>
 
-        <div class="profile">
-          <div class="avatar admin-avatar">A</div>
-          <div class="profile-info">
-            <strong>Administrator</strong>
-            <span>System Admin</span>
-          </div>
-          <span class="profile-more">•••</span>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Main content -->
+    <!-- MAIN CONTENT -->
     <main class="main-content">
-      <header class="topbar">
-        <div class="breadcrumb">
-          <span>{{ t("breadcrumb.pages") }}</span>
-          <span>/</span>
-          <strong>{{ t("menu.dashboard") }}</strong>
+
+      <!-- TOP HEADER / NAVBAR -->
+      <header class="top-navbar">
+
+        <div class="navbar-left">
+          <h2>Hello Admin</h2>
+          <p>Welcome back! Here's what's happening today.</p>
         </div>
 
-        
-<div class="topbar-right">
-  <div class="current-date">📅 October 19, 2026</div>
+        <div class="navbar-right">
 
-  <!-- Language selector -->
-  <select
-    class="language-selector"
-    :value="locale"
-    aria-label="Select language"
-    @change="changeLanguage(($event.target as HTMLSelectElement).value as 'en' | 'km' | 'zh')"
-  >
-    <option value="en">🇬🇧 English</option>
-    <option value="km">🇰🇭 ភាសាខ្មែរ</option>
-    <option value="zh">🇨🇳 中文</option>
-  </select>
+          <!-- NOTIFICATION -->
+          <div class="notification-wrapper">
 
-  <button class="notification-button" aria-label="Notifications">
-    ♧
-    <span class="notification-dot"></span>
-  </button>
+            <button
+              class="notification-button"
+              @click="toggleNotifications"
+            >
+              <span class="bell-icon">♧</span>
 
-  <div class="avatar top-avatar">A</div>
-</div>
+              <span
+                v-if="reminders.length > 0"
+                class="notification-badge"
+              >
+                {{ reminders.length }}
+              </span>
+            </button>
 
+            <!-- NOTIFICATION DROPDOWN -->
+            <div
+              v-if="notificationOpen"
+              class="notification-dropdown"
+            >
+              <div class="notification-header">
+                <div>
+                  <h3>Notifications</h3>
+                  <p>Payment reminders</p>
+                </div>
+
+                <button
+                  class="close-button"
+                  @click="closeNotifications"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div
+                v-if="reminders.length === 0"
+                class="no-notifications"
+              >
+                <span>♧</span>
+                <p>No new payment reminders</p>
+              </div>
+
+              <div v-else class="notification-list">
+                <div
+                  v-for="reminder in reminders"
+                  :key="reminder.id"
+                  class="notification-item"
+                  @click="openInvoices"
+                >
+                  <div class="reminder-icon">▧</div>
+
+                  <div class="reminder-content">
+                    <strong>{{ reminder.studentName }}</strong>
+                    <p>
+                      Invoice {{ reminder.invoiceNo }} -
+                      {{ formatMoney(reminder.amount) }}
+                    </p>
+                    <small>Due: {{ reminder.dueDate }}</small>
+                  </div>
+
+                  <span
+                    class="reminder-status"
+                    :class="reminder.status.toLowerCase()"
+                  >
+                    {{ reminder.status }}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                class="notification-footer"
+                @click="openInvoices"
+              >
+                View All Invoices →
+              </button>
+            </div>
+
+          </div>
+
+          <!-- ADMIN PROFILE -->
+          <div class="profile-section">
+            <div class="profile-avatar">A</div>
+            <div class="profile-info">
+              <strong>Administrator</strong>
+              <span>Super Admin</span>
+            </div>
+          </div>
+
+        </div>
       </header>
 
-      <section class="page-content">
-        <div class="welcome-row">
-          <div>
-            <p class="eyebrow">OVERVIEW</p>
-            <h1>Dashboard</h1>
-            <p class="welcome-text">
-              Welcome back! Here's what's happening at your school today.
-            </p>
+      <!-- DASHBOARD BODY -->
+      <div class="dashboard-body">
+
+        <!-- SUMMARY CARDS -->
+        <section class="stats-grid">
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon student-icon">♙</div>
+              <span class="stat-arrow">↗</span>
+            </div>
+            <p>Total Students</p>
+            <h2>{{ summary.totalStudents.toLocaleString() }}</h2>
+            <span class="stat-description">Registered students</span>
           </div>
 
-          <button class="primary-button" @click="router.push('/invoices')">
-            <span>＋</span> Create Invoice
-          </button>
-        </div>
-
-        <!-- Statistics -->
-        <div class="stats-grid">
-          <article class="stat-card">
+          <div class="stat-card">
             <div class="stat-top">
-              <div class="stat-icon teal-icon">♙</div>
-              <span class="trend positive">↗ 8.2%</span>
+              <div class="stat-icon teacher-icon">♟</div>
+              <span class="stat-arrow">↗</span>
             </div>
-            <p class="stat-label">Total Students</p>
-            <h2>1,248</h2>
-            <p class="stat-foot">Compared with last month</p>
-            <div class="mini-line teal-line">
-              <span v-for="height in [30, 45, 35, 60, 44, 75, 57, 90]" :key="height" :style="{ height: `${height}%` }"></span>
-            </div>
-          </article>
+            <p>Total Teachers</p>
+            <h2>{{ summary.totalTeachers.toLocaleString() }}</h2>
+            <span class="stat-description">Registered teachers</span>
+          </div>
 
-          <article class="stat-card">
+          <div class="stat-card">
             <div class="stat-top">
-              <div class="stat-icon blue-icon">▤</div>
-              <span class="trend positive">↗ 5.4%</span>
+              <div class="stat-icon course-icon">▤</div>
+              <span class="stat-arrow">↗</span>
             </div>
-            <p class="stat-label">Total Invoices</p>
-            <h2>356</h2>
-            <p class="stat-foot">Invoices created this month</p>
-            <div class="mini-line blue-line">
-              <span v-for="height in [40, 55, 35, 70, 50, 65, 80, 72]" :key="height" :style="{ height: `${height}%` }"></span>
-            </div>
-          </article>
+            <p>Total Courses</p>
+            <h2>{{ summary.totalCourses.toLocaleString() }}</h2>
+            <span class="stat-description">Available courses</span>
+          </div>
 
-          <article class="stat-card">
+          <div class="stat-card">
             <div class="stat-top">
-              <div class="stat-icon green-icon">$</div>
-              <span class="trend positive">↗ 12.6%</span>
+              <div class="stat-icon invoice-icon">▧</div>
+              <span class="stat-arrow">↗</span>
             </div>
-            <p class="stat-label">Total Revenue</p>
-            <h2>$24,680</h2>
-            <p class="stat-foot">Collected this month</p>
-            <div class="mini-line green-line">
-              <span v-for="height in [25, 40, 36, 55, 48, 70, 65, 95]" :key="height" :style="{ height: `${height}%` }"></span>
-            </div>
-          </article>
+            <p>Unpaid Invoices</p>
+            <h2>{{ summary.unpaidInvoices.toLocaleString() }}</h2>
+            <span class="stat-description">Awaiting payment</span>
+          </div>
 
-          <article class="stat-card">
-            <div class="stat-top">
-              <div class="stat-icon orange-icon">◷</div>
-              <span class="trend warning">Needs attention</span>
-            </div>
-            <p class="stat-label">Pending Payments</p>
-            <h2>$3,240</h2>
-            <p class="stat-foot">Outstanding payment balance</p>
-            <div class="mini-line orange-line">
-              <span v-for="height in [75, 60, 80, 45, 65, 40, 55, 35]" :key="height" :style="{ height: `${height}%` }"></span>
-            </div>
-          </article>
-        </div>
+        </section>
 
-        <!-- Chart and collection summary -->
-        <div class="middle-grid">
-          <section class="panel revenue-panel">
-            <div class="panel-heading">
+        <!-- INCOME AND QUICK ACCESS -->
+        <section class="content-grid">
+
+          <!-- INCOME OVERVIEW -->
+          <div class="content-card income-card">
+
+            <div class="card-header">
               <div>
-                <h3>Revenue Overview</h3>
-                <p>Monthly payment collection</p>
-              </div>
-              <select class="period-select" aria-label="Revenue period" disabled>
-                <option>Last 6 months</option>
-              </select>
-            </div>
-
-            <div class="chart-summary">
-              <h2>$24,680</h2>
-              <span class="trend positive">↗ 12.6%</span>
-              <span class="chart-summary-label">vs. previous period</span>
-            </div>
-
-            <div class="chart">
-              <div class="y-axis">
-                <span>$30k</span>
-                <span>$20k</span>
-                <span>$10k</span>
-                <span>$0</span>
+                <h3>Income Overview</h3>
+                <p>Overview of collected school income</p>
               </div>
 
-              <div class="chart-body">
-                <div class="grid-line line-one"></div>
-                <div class="grid-line line-two"></div>
-                <div class="grid-line line-three"></div>
-                <div class="grid-line line-four"></div>
+              <span class="income-icon">＄</span>
+            </div>
 
-                <div class="bar-group" v-for="month in [
-                  { name: 'May', value: 42, previous: 30 },
-                  { name: 'Jun', value: 55, previous: 40 },
-                  { name: 'Jul', value: 48, previous: 35 },
-                  { name: 'Aug', value: 68, previous: 50 },
-                  { name: 'Sep', value: 60, previous: 46 },
-                  { name: 'Oct', value: 86, previous: 58 }
-                ]" :key="month.name">
-                  <div class="bars">
-                    <div class="bar previous-bar" :style="{ height: `${month.previous}%` }"></div>
-                    <div class="bar current-bar" :style="{ height: `${month.value}%` }"></div>
-                  </div>
-                  <span class="month-label">{{ month.name }}</span>
-                </div>
+            <div class="income-total">
+              {{ formatMoney(summary.totalRevenue) }}
+            </div>
+
+            <span class="income-label">Total Collected Revenue</span>
+
+            <div class="chart-placeholder">
+              <div class="chart-bars">
+                <div
+                  v-for="(height, index) in [35, 50, 42, 65, 55, 80, 60, 90, 70, 85, 65, 95]"
+                  :key="index"
+                  class="chart-bar"
+                  :style="{ height: `${height}%` }"
+                ></div>
+              </div>
+
+              <div class="chart-months">
+                <span>Jan</span>
+                <span>Feb</span>
+                <span>Mar</span>
+                <span>Apr</span>
+                <span>May</span>
+                <span>Jun</span>
+                <span>Jul</span>
+                <span>Aug</span>
+                <span>Sep</span>
+                <span>Oct</span>
+                <span>Nov</span>
+                <span>Dec</span>
               </div>
             </div>
 
-            <div class="chart-legend">
-              <span><i class="legend-dot current-dot"></i>This period</span>
-              <span><i class="legend-dot previous-dot"></i>Previous period</span>
-            </div>
-          </section>
+            <p class="chart-note">
+              Connect monthly revenue data to display actual income.
+            </p>
 
-          <section class="panel collection-panel">
-            <div class="panel-heading">
+          </div>
+
+          <!-- QUICK ACCESS -->
+          <div class="content-card quick-card">
+
+            <div class="card-header">
               <div>
-                <h3>Payment Summary</h3>
-                <p>Invoice collection status</p>
-              </div>
-              <span class="more-button">•••</span>
-            </div>
-
-            <div class="donut-wrap">
-              <div class="donut">
-                <div class="donut-center">
-                  <strong>356</strong>
-                  <span>Invoices</span>
-                </div>
+                <h3>Quick Access</h3>
+                <p>Frequently used functions</p>
               </div>
             </div>
 
-            <div class="status-list">
-              <div class="status-row">
-                <span class="status-name"><i class="status-dot paid-dot"></i>Paid</span>
-                <strong>248</strong>
-                <span class="status-percent">69.7%</span>
-              </div>
-              <div class="status-row">
-                <span class="status-name"><i class="status-dot pending-dot"></i>Pending</span>
-                <strong>78</strong>
-                <span class="status-percent">21.9%</span>
-              </div>
-              <div class="status-row">
-                <span class="status-name"><i class="status-dot overdue-dot"></i>Overdue</span>
-                <strong>30</strong>
-                <span class="status-percent">8.4%</span>
-              </div>
+            <div class="quick-list">
+              <button
+                v-for="item in quickAccess"
+                :key="item.name"
+                class="quick-item"
+                @click="goTo(item.path)"
+              >
+                <span class="quick-icon">{{ item.icon }}</span>
+                <span>{{ item.name }}</span>
+                <span class="quick-arrow">›</span>
+              </button>
             </div>
-          </section>
-        </div>
 
-        <!-- Transactions -->
-        <section class="panel transactions-panel">
-          <div class="panel-heading transaction-heading">
+          </div>
+
+        </section>
+
+        <!-- RECENT ACTIVITY -->
+        <section class="content-card activity-card">
+
+          <div class="card-header">
             <div>
-              <h3>Recent Payments</h3>
-              <p>Track the latest student payment records</p>
+              <h3>Recent Payment Reminders</h3>
+              <p>Overview of outstanding student invoices</p>
             </div>
 
-            <button class="text-button" @click="router.push('/invoices')">
-              View all <span>→</span>
+            <button class="view-all-button" @click="goTo('/invoice')">
+              View All →
             </button>
           </div>
 
-          <div class="table-toolbar">
-            <div class="search-box">
-              <span>⌕</span>
-              <input
-                v-model="searchTerm"
-                placeholder="Search student or invoice..."
-                aria-label="Search payments"
-              />
-            </div>
-
-            <select v-model="selectedStatus" class="filter-select" aria-label="Filter by payment status">
-              <option>All</option>
-              <option>Paid</option>
-              <option>Pending</option>
-              <option>Overdue</option>
-            </select>
+          <div v-if="reminders.length === 0" class="empty-state">
+            <div class="empty-icon">▧</div>
+            <h4>No payment reminders</h4>
+            <p>There are currently no reminders to display.</p>
           </div>
 
-          <div class="table-container">
+          <div v-else class="table-container">
             <table>
               <thead>
                 <tr>
-                  <th>INVOICE ID</th>
-                  <th>STUDENT</th>
-                  <th>COURSE</th>
-                  <th>DATE</th>
-                  <th>AMOUNT</th>
-                  <th>STATUS</th>
+                  <th>Student Name</th>
+                  <th>Invoice No.</th>
+                  <th>Amount</th>
+                  <th>Due Date</th>
+                  <th>Status</th>
                 </tr>
               </thead>
 
               <tbody>
-                <tr v-for="payment in filteredPayments" :key="payment.id">
-                  <td class="invoice-id">{{ payment.id }}</td>
+                <tr
+                  v-for="item in reminders"
+                  :key="item.id"
+                >
+                  <td>{{ item.studentName }}</td>
+                  <td>{{ item.invoiceNo }}</td>
+                  <td>{{ formatMoney(item.amount) }}</td>
+                  <td>{{ item.dueDate }}</td>
                   <td>
-                    <div class="student-cell">
-                      <div class="avatar student-avatar">{{ payment.initials }}</div>
-                      <strong>{{ payment.student }}</strong>
-                    </div>
-                  </td>
-                  <td class="muted-cell">{{ payment.course }}</td>
-                  <td class="muted-cell">{{ payment.date }}</td>
-                  <td class="amount-cell">{{ formatMoney(payment.amount) }}</td>
-                  <td>
-                    <span class="status-badge" :class="payment.status.toLowerCase()">
-                      <i></i>{{ payment.status }}
+                    <span
+                      class="status-badge"
+                      :class="item.status.toLowerCase()"
+                    >
+                      {{ item.status }}
                     </span>
-                  </td>
-                </tr>
-
-                <tr v-if="filteredPayments.length === 0">
-                  <td colspan="6" class="empty-state">
-                    No payment records match your search.
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <div class="table-footer">
-            Showing {{ filteredPayments.length }} of {{ payments.length }} sample records
-            <span>Sample data · Not connected to the API</span>
-          </div>
         </section>
 
-        <footer class="page-footer">
-          <span>© 2026 Ocean Center. All rights reserved.</span>
-          <span>School Income Management System</span>
-        </footer>
-      </section>
+      </div>
     </main>
   </div>
 </template>
@@ -415,1038 +438,753 @@ function logout() {
 }
 
 .dashboard-layout {
-  --teal: #0d9488;
-  --teal-dark: #087f75;
-  --text: #020303;
-  --muted: #010101;
-  --border: #e9eef2;
   display: flex;
   min-height: 100vh;
-  background: #f7f9fb;
-  color: var(--text);
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 20px;
+  background: #f4f7fb;
+  color: #34465a;
+  font-family: Arial, sans-serif;
 }
 
-button,
-input,
-select {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-/* Sidebar */
+/* SIDEBAR */
 .sidebar {
-  width: 248px;
-  flex-shrink: 0;
-  background: #fff;
-  border-right: 1px solid var(--border);
-  padding: 26px 17px 16px;
+  width: 250px;
+  min-width: 250px;
+  min-height: 100vh;
+  background: #8fdaf8;
+  border-right: 1px solid #e8edf3;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  padding: 20px 16px;
 }
 
-.brand {
+.logo-section {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 0 5px;
-  margin-bottom: 42px;
+  gap: 12px;
+  padding: 5px 8px 35px;
 }
 
-.brand-logo {
-  display: grid;
-  place-items: center;
+.logo-icon {
   width: 43px;
   height: 43px;
-  border-radius: 13px;
-  background: var(--teal);
+  background: #247bb8;
   color: white;
-  font-size: 25px;
-  font-weight: 800;
-  box-shadow: 0 5px 13px #0d948829;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  font-size: 24px;
+  font-weight: bold;
 }
 
-.brand-text h2 {
-  font-size: 15px;
-  margin: 0 0 5px;
-  letter-spacing: -0.4px;
+.logo-text h2 {
+  margin: 0;
+  font-size: 17px;
+  color: #24577e;
+  letter-spacing: 1px;
 }
 
-.brand-text span {
-  color: var(--muted);
+.logo-text span {
+  display: block;
+  color: #91a0b0;
   font-size: 10px;
-}
-
-.menu-label,
-.eyebrow {
-  font-size: 20px;
-  font-weight: 750;
-  letter-spacing: 1.3px;
-  color: #9ba6b3;
+  margin-top: 4px;
 }
 
 .menu-label {
+  color: #031d3a;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
   padding: 0 12px;
   margin-bottom: 13px;
 }
 
-.navigation {
+.sidebar-menu {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 0px;
 }
 
-.nav-item {
+.menu-item {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 10px;
   width: 100%;
-  min-height: 44px;
-  padding: 0 13px;
-  border: 0;
-  border-radius: 9px;
+  padding: 5px 0 2px 17px;
   background: transparent;
-  color: #728092;
+  border: none;
+  border-radius: 8px;
+  color: #04214d;
+  font-size: 17px;
   text-align: left;
-  transition: background 0.2s, color 0.2s;
+  cursor: pointer;
+  transition: 0.2s;
 }
 
-.nav-item:hover {
-  background: #f2f8f8;
-  color: var(--teal);
+
+
+.menu-item:hover {
+  background: #95bee7;
+  color: #247bb8;
+  
 }
 
-.nav-item.active {
-  background: #e8f7f5;
-  color: var(--teal-dark);
-  font-weight: 650;
+.menu-item.active {
+  background: #eaf4fc;
+  color: #247bb8;
+  font-weight: 700;
 }
 
-.nav-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 19px;
-  font-size: 20px;
-}
-
-.nav-arrow {
-  margin-left: auto;
-  font-size: 20px;
+.menu-icon {
+  width: 21px;
+  font-size: 25px;
+  text-align: center;
 }
 
 .sidebar-bottom {
   margin-top: auto;
 }
 
-.help-card {
-  padding: 18px 15px;
-  margin: 35px 0 18px;
-  border: 1px solid #e1efee;
-  background: #f5fbfa;
-  border-radius: 12px;
-}
-
-.help-icon {
-  display: grid;
-  place-items: center;
-  width: 27px;
-  height: 27px;
-  border-radius: 8px;
-  background: #d9f2ed;
-  color: var(--teal-dark);
-  font-weight: 800;
-}
-
-.help-card h4 {
-  margin: 12px 0 6px;
-  font-size: 12px;
-}
-
-.help-card p {
-  margin: 0;
-  color: #81909d;
-  font-size: 11px;
-  line-height: 1.7;
-}
-
-.settings-button {
+.sidebar-help {
+  display: flex;
+  gap: 10px;
+  padding: 13px 9px;
+  background: #f4f8fc;
+  border-radius: 9px;
   margin-bottom: 15px;
 }
 
-.profile {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border-top: 1px solid var(--border);
-  padding: 18px 2px 0;
-}
-
-.avatar {
+.help-icon {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #dcecf9;
+  color: #247bb8;
   display: grid;
   place-items: center;
-  flex-shrink: 0;
-  border-radius: 50%;
-  font-weight: 700;
+  font-weight: bold;
 }
 
-.admin-avatar,
-.top-avatar {
-  width: 36px;
-  height: 36px;
-  background: #dff3ef;
-  color: #087f75;
+.sidebar-help strong {
+  font-size: 12px;
+  color: #46647f;
 }
 
-.profile-info {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-}
-
-.profile-info strong {
-  font-size: 11px;
-}
-
-.profile-info span {
-  color: var(--muted);
+.sidebar-help p {
   font-size: 10px;
+  color: #91a0b0;
+  margin: 4px 0 0;
 }
 
-.profile-more {
-  margin-left: auto;
-  color: #8c9aaa;
+.logout-button {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #d16b6b;
+  padding: 12px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  cursor: pointer;
+  font-size: 14px;
 }
 
-/* Main area */
+/* MAIN CONTENT */
 .main-content {
   flex: 1;
   min-width: 0;
 }
 
-.topbar {
-  height: 73px;
-  background: white;
-  border-bottom: 1px solid var(--border);
-  padding: 0 34px;
+/* TOP NAVBAR */
+.top-navbar {
+  height: 85px;
+  background: #ffffff;
+  border-bottom: 1px solid #e8edf3;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 0 32px;
 }
 
-.breadcrumb,
-.topbar-right {
+.navbar-left h2 {
+  font-size: 21px;
+  color: #284c6c;
+  margin: 0 0 6px;
+}
+
+.navbar-left p {
+  color: #96a3b1;
+  font-size: 12px;
+  margin: 0;
+}
+
+.navbar-right {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 25px;
 }
 
-.breadcrumb {
-  color: #94a0ad;
-  font-size: 12px;
-}
-
-.breadcrumb strong {
-  color: #354657;
-  font-weight: 650;
-}
-
-.topbar-right {
-  gap: 20px;
-}
-
-.current-date {
-  color: #647487;
-  font-size: 11px;
+.notification-wrapper {
+  position: relative;
 }
 
 .notification-button {
-  position: relative;
-  border: 0;
-  background: transparent;
-  font-size: 21px;
-  color: #647487;
-}
-
-.notification-dot {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  background: #ef746e;
-  border: 1px solid white;
+  width: 42px;
+  height: 42px;
+  background: #f3f7fb;
+  border: 1px solid #e9eff5;
   border-radius: 50%;
-  top: 2px;
-  right: 1px;
+  cursor: pointer;
+  position: relative;
+  font-size: 22px;
+  color: #52718d;
 }
 
-.page-content {
-  width: 100%;
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 30px 34px 18px;
+.notification-button:hover {
+  background: #eaf4fc;
 }
 
-.welcome-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 26px;
-}
-
-.eyebrow {
-  color: var(--teal);
-  margin: 0 0 8px;
-}
-
-.welcome-row h1 {
-  margin: 0;
-  font-size: clamp(24px, 2.2vw, 30px);
-  letter-spacing: -1px;
-  font-weight: 750;
-}
-
-.welcome-text {
-  color: #8a98a7;
-  font-size: 12px;
-  margin: 9px 0 0;
-}
-
-.primary-button {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 12px 17px;
-  background: var(--teal);
-  border: 1px solid var(--teal);
-  border-radius: 8px;
+.notification-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 20px;
+  background: #e85c5c;
   color: white;
+  font-size: 10px;
+  display: grid;
+  place-items: center;
+}
+
+.profile-section {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.profile-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #dcecf9;
+  color: #247bb8;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+  font-size: 17px;
+}
+
+.profile-info strong {
+  display: block;
+  color: #0f23d1;
+  font-size: 16px;
+}
+
+.profile-info span {
+  display: block;
+  color: #0f1720;
+  font-size: 15px;
+  margin-top: 2px;
+}
+
+/* NOTIFICATION DROPDOWN */
+.notification-dropdown {
+  position: absolute;
+  top: 55px;
+  right: 0;
+  width: 340px;
+  background: white;
+  border: 1px solid #e7edf3;
+  border-radius: 12px;
+  box-shadow: 0 10px 35px rgba(40, 70, 100, 0.14);
+  z-index: 100;
+  overflow: hidden;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 17px;
+  border-bottom: 1px solid #edf1f5;
+}
+
+.notification-header h3 {
+  font-size: 15px;
+  color: #34546f;
+  margin: 0 0 5px;
+}
+
+.notification-header p {
+  font-size: 11px;
+  color: #9aa8b7;
+  margin: 0;
+}
+
+.close-button {
+  background: transparent;
+  border: none;
+  color: #91a0b0;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.no-notifications {
+  text-align: center;
+  padding: 30px 10px;
+  color: #9aa8b7;
+}
+
+.no-notifications span {
+  font-size: 30px;
+}
+
+.no-notifications p {
   font-size: 12px;
-  font-weight: 650;
-  white-space: nowrap;
-  box-shadow: 0 4px 9px #0d94881c;
 }
 
-.primary-button:hover {
-  background: var(--teal-dark);
+.notification-item {
+  display: flex;
+  gap: 10px;
+  padding: 14px;
+  border-bottom: 1px solid #edf1f5;
+  cursor: pointer;
 }
 
-.primary-button span {
-  font-size: 19px;
-  line-height: 12px;
+.notification-item:hover {
+  background: #f7faff;
 }
 
-/* Summary cards */
+.reminder-icon {
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: #fff0e8;
+  color: #d18b55;
+  font-size: 18px;
+}
+
+.reminder-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.reminder-content strong {
+  display: block;
+  font-size: 12px;
+  color: #405b75;
+}
+
+.reminder-content p {
+  font-size: 10px;
+  color: #7d8da0;
+  margin: 5px 0;
+}
+
+.reminder-content small {
+  font-size: 10px;
+  color: #a1adba;
+}
+
+.reminder-status {
+  font-size: 9px;
+  height: fit-content;
+  padding: 4px 6px;
+  border-radius: 10px;
+}
+
+.reminder-status.overdue {
+  background: #fff0f0;
+  color: #d34b4b;
+}
+
+.reminder-status.pending {
+  background: #fff6e6;
+  color: #b27b22;
+}
+
+.notification-footer {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  background: white;
+  color: #287bb7;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notification-footer:hover {
+  background: #f4f8fc;
+}
+
+/* DASHBOARD BODY */
+.dashboard-body {
+  padding: 28px 32px;
+}
+
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 17px;
-  margin-bottom: 22px;
-}
-
-.stat-card,
-.panel {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 2px 5px #233c5005;
+  gap: 18px;
+  margin-bottom: 23px;
 }
 
 .stat-card {
-  min-width: 0;
-  position: relative;
-  overflow: hidden;
-  padding: 19px 19px 20px;
+  background: white;
+  padding: 21px;
+  border-radius: 11px;
+  border: 1px solid #e9eef4;
+  box-shadow: 0 3px 10px rgba(40, 70, 100, 0.03);
 }
 
 .stat-top {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 7px;
-  margin-bottom: 18px;
+  align-items: center;
 }
 
 .stat-icon {
+  width: 43px;
+  height: 43px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
-  width: 39px;
-  height: 39px;
-  border-radius: 10px;
-  font-size: 21px;
-  font-weight: 650;
+  font-size: 29px;
 }
 
-.teal-icon {
-  background: #e4f6f2;
-  color: #119a8a;
+.student-icon {
+  background: #e8f1ff;
+  color: #4c86c6;
 }
 
-.blue-icon {
-  background: #eaf0ff;
-  color: #6085e8;
+.teacher-icon {
+  background: #e8f8f0;
+  color: #42a77c;
 }
 
-.green-icon {
-  background: #e5f8ed;
-  color: #29a56b;
+.course-icon {
+  background: #fff4e5;
+  color: #d29b48;
 }
 
-.orange-icon {
-  background: #fff3e3;
-  color: #ed9b37;
+.invoice-icon {
+  background: #ffecec;
+  color: #d46c6c;
 }
 
-.trend {
-  font-size: 10px;
-  font-weight: 650;
-  white-space: nowrap;
+.stat-arrow {
+  color: #a2b2c1;
 }
 
-.positive {
-  color: #1ba678;
-}
-
-.warning {
-  color: #d99a37;
-  font-size: 9px;
-}
-
-.stat-label {
-  color: #8492a2;
-  margin: 0 0 9px;
-  font-size: 11px;
+.stat-card p {
+  color: #0b0d0f;
+  font-size: 16px;
+  margin: 18px 0 7px;
 }
 
 .stat-card h2 {
-  font-size: clamp(21px, 1.8vw, 27px);
-  letter-spacing: -0.8px;
-  margin: 0 0 8px;
-}
-
-.stat-foot {
-  color: #a0aab5;
-  font-size: 10px;
+  font-size: 29px;
+  color: #304f6c;
   margin: 0;
 }
 
-.mini-line {
-  position: absolute;
-  right: 15px;
-  bottom: 20px;
-  height: 34px;
-  width: 74px;
-  display: flex;
-  align-items: end;
-  gap: 4px;
-  opacity: 0.7;
+.stat-description {
+  display: block;
+  color: #12151a;
+  font-size: 15px;
+  margin-top: 8px;
 }
 
-.mini-line span {
-  flex: 1;
-  min-width: 3px;
-  border-radius: 3px 3px 0 0;
-}
-
-.teal-line span {
-  background: #8bd8ca;
-}
-
-.blue-line span {
-  background: #a8bdf7;
-}
-
-.green-line span {
-  background: #8eddb1;
-}
-
-.orange-line span {
-  background: #f4ca8a;
-}
-
-/* Revenue and payment summary */
-.middle-grid {
+/* CONTENT CARDS */
+.content-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(250px, 1fr);
+  grid-template-columns: 1.5fr 1fr;
   gap: 20px;
   margin-bottom: 22px;
 }
 
-.panel {
-  padding: 23px;
-  min-width: 0;
+.content-card {
+  background: white;
+  padding: 22px;
+  border-radius: 11px;
+  border: 1px solid #e9eef4;
+  box-shadow: 0 3px 10px rgba(40, 70, 100, 0.03);
 }
 
-.panel-heading {
+.card-header {
   display: flex;
-  align-items: flex-start;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
 }
 
-.panel-heading h3 {
-  margin: 0 0 7px;
-  font-size: 14px;
-  font-weight: 700;
+.card-header h3 {
+  color: #365570;
+  font-size: 20px;
+  margin: 0 0 6px;
 }
 
-.panel-heading p {
+.card-header p {
+  color: #044080;
+  font-size: 15px;
   margin: 0;
+}
+
+.income-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: #eaf4fc;
+  color: #287bb7;
+  border-radius: 9px;
+  font-size: 21px;
+}
+
+.income-total {
+  color: #287bb7;
+  font-size: 29px;
+  font-weight: bold;
+  margin-top: 25px;
+}
+
+.income-label {
+  color: #9aa8b7;
   font-size: 11px;
-  color: #9aa5b1;
 }
 
-.period-select,
-.filter-select {
-  padding: 9px 10px;
-  background: white;
-  border: 1px solid #e5eaef;
-  border-radius: 7px;
-  color: #69798a;
-  font-size: 10px;
+.chart-placeholder {
+  height: 155px;
+  margin-top: 20px;
+  border-bottom: 1px solid #e8eef5;
 }
 
-.chart-summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 23px;
-  flex-wrap: wrap;
-}
-
-.chart-summary h2 {
-  margin: 0;
-  font-size: 25px;
-  letter-spacing: -0.8px;
-}
-
-.chart-summary-label {
-  color: #a0aab5;
-  font-size: 10px;
-}
-
-.chart {
-  display: flex;
-  gap: 13px;
-  height: 183px;
-  margin-top: 19px;
-}
-
-.y-axis {
-  width: 32px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding-bottom: 22px;
-  color: #a3adb8;
-  font-size: 9px;
-}
-
-.chart-body {
-  flex: 1;
-  min-width: 0;
-  position: relative;
-  display: flex;
-  justify-content: space-around;
-  align-items: stretch;
-  padding: 0 4px;
-}
-
-.grid-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  border-top: 1px dashed #e9eef2;
-}
-
-.line-one {
-  top: 0;
-}
-
-.line-two {
-  top: 33%;
-}
-
-.line-three {
-  top: 66%;
-}
-
-.line-four {
-  bottom: 22px;
-}
-
-.bar-group {
-  z-index: 1;
-  flex: 1;
-  max-width: 60px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-}
-
-.bars {
+.chart-bars {
+  height: 125px;
   display: flex;
   align-items: end;
-  justify-content: center;
-  gap: 5px;
-  width: 100%;
-  height: calc(100% - 22px);
+  justify-content: space-around;
+  gap: 9px;
 }
 
-.bar {
-  width: 13px;
-  max-width: 30%;
-  min-height: 4px;
+.chart-bar {
+  width: 100%;
+  max-width: 27px;
+  background: #8ec2e8;
   border-radius: 4px 4px 0 0;
 }
 
-.current-bar {
-  background: #13a494;
+.chart-bar:hover {
+  background: #287bb7;
 }
 
-.previous-bar {
-  background: #d9f0ec;
-}
-
-.month-label {
+.chart-months {
+  display: flex;
+  justify-content: space-around;
+  color: #9aa8b7;
+  font-size: 9px;
   margin-top: 9px;
+}
+
+.chart-note {
+  color: #a0acb9;
   font-size: 10px;
-  color: #8794a3;
+  margin-top: 12px;
 }
 
-.chart-legend {
-  display: flex;
-  gap: 20px;
-  margin-top: 13px;
-  color: #8997a5;
-  font-size: 10px;
-}
-
-.chart-legend > span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.legend-dot,
-.status-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.current-dot {
-  background: #13a494;
-}
-
-.previous-dot {
-  background: #d9f0ec;
-}
-
-.more-button {
-  color: #95a2af;
-  letter-spacing: 2px;
-}
-
-.donut-wrap {
-  display: grid;
-  place-items: center;
-  padding: 24px 0 19px;
-}
-
-.donut {
-  width: 151px;
-  height: 151px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: conic-gradient(
-    #13a494 0% 69.7%,
-    #f2b85d 69.7% 91.6%,
-    #ee8580 91.6% 100%
-  );
-  position: relative;
-}
-
-.donut::before {
-  content: "";
-  position: absolute;
-  width: 112px;
-  height: 112px;
-  border-radius: 50%;
-  background: white;
-}
-
-.donut-center {
-  position: relative;
+/* QUICK ACCESS */
+.quick-list {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-
-.donut-center strong {
-  font-size: 26px;
-}
-
-.donut-center span {
-  color: #95a1ae;
-  font-size: 10px;
-}
-
-.status-list {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.status-row {
-  display: grid;
-  grid-template-columns: 1fr 40px 44px;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-}
-
-.status-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #768596;
-}
-
-.paid-dot {
-  background: #13a494;
-}
-
-.pending-dot {
-  background: #f2b85d;
-}
-
-.overdue-dot {
-  background: #ee8580;
-}
-
-.status-row strong {
-  text-align: right;
-}
-
-.status-percent {
-  text-align: right;
-  color: #99a5b1;
-  font-size: 10px;
-}
-
-/* Recent payments table */
-.transactions-panel {
-  padding: 22px 0 0;
-  overflow: hidden;
-}
-
-.transaction-heading {
-  padding: 0 23px;
-}
-
-.text-button {
-  display: flex;
-  align-items: center;
   gap: 9px;
-  background: transparent;
-  border: 0;
-  color: var(--teal);
-  font-size: 11px;
-  font-weight: 650;
+  margin-top: 20px;
 }
 
-.text-button span {
-  font-size: 16px;
-}
-
-.table-toolbar {
+.quick-item {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 20px 23px;
+  padding: 12px;
+  border: 1px solid #edf1f5;
+  border-radius: 8px;
+  background: #dae3ec;
+  color: #150a3a;
+  font-size: 17px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s;
 }
 
-.search-box {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 260px;
-  max-width: 100%;
-  padding: 10px 12px;
-  border: 1px solid #e5eaef;
-  border-radius: 7px;
-  color: #8d9baa;
+.quick-item:hover {
+  background: #edf6ff;
+  border-color: #c9e2f7;
 }
 
-.search-box > span {
-  font-size: 18px;
+.quick-icon {
+  color: #287bb7;
+  font-size: 23px;
 }
 
-.search-box input {
-  width: 100%;
-  min-width: 0;
-  outline: none;
-  border: 0;
-  color: var(--text);
+.quick-arrow {
+  margin-left: auto;
+  font-size: 17px;
+  color: #9aa8b7;
+}
+
+/* RECENT ACTIVITY */
+.activity-card {
+  margin-bottom: 25px;
+}
+
+.view-all-button {
   background: transparent;
-  font-size: 10px;
+  border: none;
+  color: #287bb7;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
 }
 
-.search-box input::placeholder {
-  color: #a0aab5;
+.empty-state {
+  text-align: center;
+  padding: 35px 10px 20px;
+}
+
+.empty-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #f0f6fc;
+  color: #7da9cf;
+  font-size: 23px;
+}
+
+.empty-state h4 {
+  font-size: 13px;
+  color: #60768c;
+  margin: 0 0 7px;
+}
+
+.empty-state p {
+  font-size: 11px;
+  color: #a0acb9;
+  margin: 0;
 }
 
 .table-container {
-  width: 100%;
   overflow-x: auto;
+  margin-top: 20px;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
   white-space: nowrap;
-  text-align: left;
-}
-
-thead {
-  background: #f8fafb;
 }
 
 th {
-  padding: 13px 18px;
-  color: #9aa5b0;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
+  padding: 13px;
+  text-align: left;
+  background: #f5f9fd;
+  color: #8292a5;
+  font-size: 11px;
 }
 
 td {
-  padding: 13px 18px;
-  border-bottom: 1px solid #edf1f4;
-  font-size: 10px;
-}
-
-.invoice-id {
-  color: var(--teal-dark);
-  font-weight: 650;
-}
-
-.student-cell {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.student-cell strong {
-  font-size: 10px;
-  font-weight: 600;
-}
-
-.student-avatar {
-  width: 29px;
-  height: 29px;
-  background: #e9f5f3;
-  color: #178d80;
-  font-size: 9px;
-}
-
-.muted-cell {
-  color: #8593a2;
-}
-
-.amount-cell {
-  font-weight: 700;
-  color: #314253;
+  padding: 14px 13px;
+  border-bottom: 1px solid #edf1f5;
+  color: #53677e;
+  font-size: 12px;
 }
 
 .status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: 5px;
-  padding: 6px 9px;
-  font-size: 9px;
-  font-weight: 650;
-}
-
-.status-badge i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.status-badge.paid {
-  color: #16996e;
-  background: #e9f8f0;
-}
-
-.status-badge.pending {
-  color: #d2942e;
-  background: #fff5e3;
+  padding: 5px 9px;
+  border-radius: 15px;
+  font-size: 10px;
 }
 
 .status-badge.overdue {
-  color: #df6864;
-  background: #fff0ef;
+  color: #d34b4b;
+  background: #fff0f0;
 }
 
-.empty-state {
-  padding: 30px;
-  text-align: center;
-  color: #8997a5;
+.status-badge.pending {
+  color: #b27b22;
+  background: #fff7e7;
 }
 
-.table-footer {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 15px 23px;
-  color: #96a2af;
-  font-size: 10px;
-}
-
-.page-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  color: #a0aab5;
-  font-size: 10px;
-  padding-top: 23px;
-}
-
-/* Responsive */
-@media (min-width: 1600px) {
-  .page-content {
-    padding: 38px 42px 22px;
-  }
-
-  .stat-card {
-    padding: 23px;
-  }
-}
-
-@media (max-width: 1200px) {
-  .sidebar {
-    width: 215px;
-  }
-
-  .page-content {
-    padding: 26px 22px 18px;
-  }
-
-  .topbar {
-    padding: 0 22px;
-  }
-
+/* RESPONSIVE */
+@media (max-width: 1100px) {
   .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .middle-grid {
-    grid-template-columns: minmax(0, 1.5fr) minmax(230px, 1fr);
-  }
-
-  .panel {
-    padding: 18px;
-  }
-
-  .transactions-panel {
-    padding: 20px 0 0;
-  }
-
-  .transaction-heading {
-    padding: 0 18px;
-  }
-}
-
-@media (max-width: 850px) {
-  .sidebar {
-    width: 72px;
-    padding: 22px 10px;
-  }
-
-  .brand {
-    justify-content: center;
-    padding: 0;
-    margin-bottom: 36px;
-  }
-
-  .brand-text,
-  .menu-label,
-  .nav-item > span:not(.nav-icon),
-  .help-card,
-  .profile-info,
-  .profile-more {
-    display: none;
-  }
-
-  .nav-item {
-    justify-content: center;
-    padding: 0;
-  }
-
-  .nav-icon {
-    font-size: 30px;
-  }
-
-  .profile {
-    justify-content: center;
-  }
-
-  .admin-avatar {
-    width: 34px;
-    height: 34px;
-  }
-
-  .middle-grid {
+  .content-grid {
     grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 560px) {
-  .topbar {
-    height: 60px;
-    padding: 0 15px;
+@media (max-width: 700px) {
+  .sidebar {
+  width: 250px;
+  min-width: 250px;
+  min-height: 100vh;
+  background: #87CEEB !important;
+  border-right: 1px solid #75BFE3;
+  display: flex;
+  flex-direction: column;
+  padding: 25px 17px;
+}
+
+  .logo-section {
+    justify-content: center;
+    padding: 5px 0 30px;
   }
 
-  .current-date {
+  .logo-text,
+  .menu-label,
+  .menu-item span:not(.menu-icon),
+  .sidebar-help,
+  .logout-button {
     display: none;
   }
 
-  .topbar-right {
+  .menu-item {
+    justify-content: center;
+    padding: 13px 5px;
+  }
+
+  .menu-icon {
+    font-size: 21px;
+  }
+
+  .top-navbar {
+    padding: 0 15px;
+  }
+
+  .navbar-left p,
+  .profile-info {
+    display: none;
+  }
+
+  .navbar-right {
     gap: 12px;
   }
 
-  .page-content {
-    padding: 22px 13px;
-  }
 
-  .welcome-row {
-    align-items: flex-start;
-  }
 
-  .welcome-text {
-    max-width: 230px;
-    line-height: 1.6;
-  }
-
-  .primary-button {
-    padding: 10px;
-    font-size: 10px;
+  .dashboard-body {
+    padding: 18px 14px;
   }
 
   .stats-grid {
@@ -1454,72 +1192,37 @@ td {
   }
 
   .stat-card {
-    padding: 13px;
+    padding: 14px;
   }
 
   .stat-card h2 {
-    font-size: 40px;
+    font-size: 21px;
   }
 
-  .stat-top {
-    align-items: flex-start;
-    flex-direction: column;
-    margin-bottom: 13px;
+  .notification-dropdown {
+    width: min(320px, calc(100vw - 100px));
   }
 
-  .mini-line {
-    display: none;
-  }
-
-  .stat-foot {
-    line-height: 1.5;
-  }
-
-  .panel {
-    padding: 15px;
-  }
-
-  .transactions-panel {
-    padding: 18px 0 0;
-  }
-
-  .transaction-heading {
-    padding: 0 15px;
-  }
-
-  .table-toolbar {
-    padding: 20px;
-  }
-
-  .search-box {
-    width: 100%;
-  }
-
-  .filter-select {
-    max-width: 100px;
-  }
-
-  .table-footer,
-  .page-footer {
-    line-height: 1.7;
-  }
-
-  .page-footer {
-    flex-direction: column;
-  }
-  .language-selector {
-  padding: 8px 10px;
-  border: 1px solid #e5eaef;
-  border-radius: 8px;
-  background: white;
-  color: #354657;
-  font-size: 12px;
-  cursor: pointer;
-  outline: none;
+  /* SCHOOL PICTURE */
+.sidebar-header {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 5px 0 20px;
+  margin-bottom: 35px;
 }
 
-.language-selector:focus {
-  border-color: #0d9488;
+.school-logo {
+  width: 190px;
+  height: 110px;
+  object-fit: contain;
 }
+}
+
+@media (max-width: 400px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

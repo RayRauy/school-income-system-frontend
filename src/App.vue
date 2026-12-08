@@ -1,5 +1,32 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router';
+import { onMounted, onUnmounted } from 'vue'
+
+const preventZoom = (event: WheelEvent) => {
+  if (event.ctrlKey) {
+    event.preventDefault()
+  }
+}
+
+const preventKeyboardZoom = (event: KeyboardEvent) => {
+  if (
+    event.ctrlKey &&
+    ['+', '-', '=', '0'].includes(event.key)
+  ) {
+    event.preventDefault()
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('wheel', preventZoom, { passive: false })
+  window.addEventListener('keydown', preventKeyboardZoom)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('wheel', preventZoom)
+  window.removeEventListener('keydown', preventKeyboardZoom)
+})
+
 </script>
 
 <template>

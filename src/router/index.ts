@@ -19,6 +19,30 @@ import GuardianView from "@/views/guardian/GuardianView.vue";
 import GuardianCreateView from "@/views/guardian/GuardianCreateView.vue";
 import GuardianUpdateView from "@/views/guardian/GuardianUpdateView.vue";
 
+// Student management
+// import StudentView from "@/views/student/StudentView.vue";
+
+// Teacher management
+// import TeacherView from "@/views/teacher/TeacherView.vue";
+
+// Course management
+// import CourseView from "@/views/course/CourseView.vue";
+
+// Invoice management
+// import InvoiceView from "@/views/invoice/InvoiceView.vue";
+
+// Report
+// import ReportView from "@/views/report/ReportView.vue";
+
+// Student Guardian
+// import StudentGuardianView from "@/views/studentGuardian/StudentGuardianView.vue";
+
+// Invoice Details
+// import InvoiceDetailView from "@/views/invoiceDetail/InvoiceDetailView.vue";
+
+// Course Teacher
+// import CourseTeacherView from "@/views/courseTeacher/CourseTeacherView.vue";
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -101,6 +125,62 @@ const router = createRouter({
       name: "role-update",
       component: RoleUpdateView,
     },
+
+    // Student management
+// {
+//   path: "/students",
+//   name: "students",
+//   component: StudentView,
+// },
+
+// Teacher management
+// {
+//   path: "/teachers",
+//   name: "teachers",
+//   component: TeacherView,
+// },
+
+// Course management
+// {
+//   path: "/courses",
+//   name: "courses",
+//   component: CourseView,
+// },
+
+// Invoice management
+// {
+//   path: "/invoices",
+//   name: "invoices",
+//   component: InvoiceView,
+// },
+
+// Reports
+// {
+//   path: "/reports",
+//   name: "reports",
+//   component: ReportView,
+// },
+
+// Student Guardian
+// {
+//   path: "/student-guardians",
+//   name: "student-guardians",
+//   component: StudentGuardianView,
+// },
+
+// Invoice Details
+// {
+//   path: "/invoice-details",
+//   name: "invoice-details",
+//   component: InvoiceDetailView,
+// },
+
+// Course Teacher
+// {
+//   path: "/course-teachers",
+//   name: "course-teachers",
+//   component: CourseTeacherView,
+// },
 
     {
       path: "/about",
