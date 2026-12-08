@@ -861,11 +861,11 @@ onUnmounted(() => {
 
   background: transparent;
 
-  color: #289eff;
+  color: #1d2124;
 
   font-family: inherit;
 
-  font-size: 15px;
+  font-size: 17px;
 
 }
 
@@ -1063,7 +1063,26 @@ onUnmounted(() => {
 
 }
 
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
 
+.login-container {
+  width: 100%;
+  min-height: 100vh;
+  height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
 
 .login-button {
 
@@ -1289,4 +1308,13 @@ onUnmounted(() => {
 
 }
 
+@media (max-width: 480px) {
+  .login-container {
+    padding: 12px;
+  }
+
+  .login-card {
+    padding: 22px;
+  }
+}
 </style>

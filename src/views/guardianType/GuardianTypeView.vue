@@ -245,7 +245,6 @@ onMounted(() => {
             <tr>
               <th>ID</th>
               <th>Guardian Type Name</th>
-              <th>Created At</th>
               <th>Actions</th>
             </tr>
           </thead>

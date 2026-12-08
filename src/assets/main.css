@@ -57,3 +57,10 @@ img {
   display: block;
   max-width: 100%;
 }
+
+@font-face {
+  font-family: 'Khmer OS Moul Light';
+  src: url('@/assets/fonts/KhmerOSMoulLight.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
