@@ -78,7 +78,7 @@ const router = createRouter({
 
     // User management
     {
-      path: "/users",
+      path: "/user",
       name: "users",
       component: UserView,
     },
@@ -94,8 +94,8 @@ const router = createRouter({
     },
 
     {
-      path: "/guardians",
-      name: "guardians",
+      path: "/guardian",
+      name: "guardian",
       component: GuardianView,
     },
     {
@@ -111,8 +111,8 @@ const router = createRouter({
 
     // Role management
     {
-      path: "/roles",
-      name: "roles",
+      path: "/role",
+      name: "role",
       component: RoleView,
     },
     {
@@ -127,60 +127,60 @@ const router = createRouter({
     },
 
     // Student management
-// {
-//   path: "/students",
-//   name: "students",
-//   component: StudentView,
-// },
+    // {
+    //   path: "/students",
+    //   name: "students",
+    //   component: StudentView,
+    // },
 
-// Teacher management
-// {
-//   path: "/teachers",
-//   name: "teachers",
-//   component: TeacherView,
-// },
+    // Teacher management
+    // {
+    //   path: "/teachers",
+    //   name: "teachers",
+    //   component: TeacherView,
+    // },
 
-// Course management
-// {
-//   path: "/courses",
-//   name: "courses",
-//   component: CourseView,
-// },
+    // Course management
+    // {
+    //   path: "/courses",
+    //   name: "courses",
+    //   component: CourseView,
+    // },
 
-// Invoice management
-// {
-//   path: "/invoices",
-//   name: "invoices",
-//   component: InvoiceView,
-// },
+    // Invoice management
+    // {
+    //   path: "/invoices",
+    //   name: "invoices",
+    //   component: InvoiceView,
+    // },
 
-// Reports
-// {
-//   path: "/reports",
-//   name: "reports",
-//   component: ReportView,
-// },
+    // Reports
+    // {
+    //   path: "/reports",
+    //   name: "reports",
+    //   component: ReportView,
+    // },
 
-// Student Guardian
-// {
-//   path: "/student-guardians",
-//   name: "student-guardians",
-//   component: StudentGuardianView,
-// },
+    // Student Guardian
+    // {
+    //   path: "/student-guardians",
+    //   name: "student-guardians",
+    //   component: StudentGuardianView,
+    // },
 
-// Invoice Details
-// {
-//   path: "/invoice-details",
-//   name: "invoice-details",
-//   component: InvoiceDetailView,
-// },
+    // Invoice Details
+    // {
+    //   path: "/invoice-details",
+    //   name: "invoice-details",
+    //   component: InvoiceDetailView,
+    // },
 
-// Course Teacher
-// {
-//   path: "/course-teachers",
-//   name: "course-teachers",
-//   component: CourseTeacherView,
-// },
+    // Course Teacher
+    // {
+    //   path: "/course-teachers",
+    //   name: "course-teachers",
+    //   component: CourseTeacherView,
+    // },
 
     {
       path: "/about",
