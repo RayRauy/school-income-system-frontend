@@ -1,27 +1,26 @@
-
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref } from "vue";
+import { useRouter } from "vue-router";
 
-const router = useRouter()
+const router = useRouter();
 
-const notificationOpen = ref(false)
+const notificationOpen = ref(false);
 
 interface DashboardSummary {
-  totalStudents: number
-  totalTeachers: number
-  totalCourses: number
-  unpaidInvoices: number
-  totalRevenue: number
+  totalStudents: number;
+  totalTeachers: number;
+  totalCourses: number;
+  unpaidInvoices: number;
+  totalRevenue: number;
 }
 
 interface Reminder {
-  id: number
-  studentName: string
-  invoiceNo: string
-  amount: number
-  dueDate: string
-  status: 'Overdue' | 'Pending'
+  id: number;
+  studentName: string;
+  invoiceNo: string;
+  amount: number;
+  dueDate: string;
+  status: "Overdue" | "Pending";
 }
 
 // Connect these values to your backend API later.
@@ -31,165 +30,136 @@ const summary = ref<DashboardSummary>({
   totalCourses: 0,
   unpaidInvoices: 0,
   totalRevenue: 0,
-})
+});
 
-const reminders = ref<Reminder[]>([])
+const reminders = ref<Reminder[]>([]);
 
 const menuItems = [
   // { name: 'Dashboard', icon: '▦', path: '/dashboard' },
-  { name: 'Students', icon: '♙', path: '/student' },
-  { name: 'Teachers', icon: '♟', path: '/teacher' },
-  { name: 'Guardians', icon: '♧', path: '/guardian' },
-  { name: 'Courses', icon: '▤', path: '/course' },
-  { name: 'Invoices', icon: '▧', path: '/invoice' },
-  { name: 'Reports', icon: '▥', path: '/report' },
-  { name: 'Students', icon: '♙', path: '/student' },
-  { name: 'Guardian Type', icon: '♙', path: '/guardian-type' },
-  { name: 'Student Guardian', icon: '♙', path: '/student-guardian'},
-  { name: 'Users', icon: '♙', path: '/user'},
-  { name: 'Roles', icon: '♙', path: '/role'},
-  { name: 'Invoice Details', icon: '♙', path: '/invoice-detail'},
-  { name: 'Course Teacher', icon: '♙', path: '/course-teacher' },
-]
+  { name: "Students", icon: "♙", path: "/student" },
+  { name: "Teachers", icon: "♟", path: "/teacher" },
+  { name: "Guardians", icon: "♧", path: "/guardian" },
+  { name: "Courses", icon: "▤", path: "/course" },
+  { name: "Invoices", icon: "▧", path: "/invoice" },
+  { name: "Reports", icon: "▥", path: "/report" },
+  { name: "Students", icon: "♙", path: "/student" },
+  { name: "Guardian Type", icon: "♙", path: "/guardian-type" },
+  { name: "Student Guardian", icon: "♙", path: "/student-guardian" },
+  { name: "Users", icon: "♙", path: "/user" },
+  { name: "Roles", icon: "♙", path: "/role" },
+  { name: "Invoice Details", icon: "♙", path: "/invoice-detail" },
+  { name: "Course Teacher", icon: "♙", path: "/course-teacher" },
+];
 
 const quickAccess = [
-  { name: 'Add Student', icon: '♙', path: '/student/create' },
-  { name: 'Add Teacher', icon: '♟', path: '/teacher/create' },
-  { name: 'Create Invoice', icon: '▧', path: '/invoice/create' },
-  { name: 'View Reports', icon: '▥', path: '/report' },
-]
+  { name: "Add Student", icon: "♙", path: "/student/create" },
+  { name: "Add Teacher", icon: "♟", path: "/teacher/create" },
+  { name: "Create Invoice", icon: "▧", path: "/invoice/create" },
+  { name: "View Reports", icon: "▥", path: "/report" },
+];
 
 const goTo = (path: string) => {
-  router.push(path)
-}
+  router.push(path);
+};
 
 const formatMoney = (amount: number) =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(amount)
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  }).format(amount);
 
 const toggleNotifications = () => {
-  notificationOpen.value = !notificationOpen.value
-}
+  notificationOpen.value = !notificationOpen.value;
+};
 
 const closeNotifications = () => {
-  notificationOpen.value = false
-}
+  notificationOpen.value = false;
+};
 
 const openInvoices = () => {
-  closeNotifications()
-  goTo('/invoice')
-}
+  closeNotifications();
+  goTo("/invoice");
+};
 </script>
 
 <template>
   <div class="dashboard-layout">
-
     <!-- LEFT SIDEBAR -->
-    
-<!-- LEFT SIDEBAR -->
-<aside class="sidebar">
-
-  <!-- School picture -->
-  <div class="sidebar-header">
-    <img
-      src="@/assets/photo/OSLC Logo (remove bg).webp"
-      alt="OSLC School Logo"
-      class="school-logo"
-    />
-  </div>
-
-  <!-- Main menu -->
-  <!-- <div class="menu-label">MAIN MENU</div> -->
-
-  <nav class="sidebar-menu">
-    <button
-      v-for="item in menuItems"
-      :key="item.name"
-      class="menu-item"
-      :class="{ active: item.name === 'Dashboard' }"
-      @click="goTo(item.path)"
-    >
-      <span class="menu-icon">{{ item.icon }}</span>
-      <span>{{ item.name }}</span>
-    </button>
-  </nav>
-
-  <!-- Bottom section -->
-  <div class="sidebar-bottom">
-
-    <div class="sidebar-help">
-      <div class="help-icon">?</div>
-      <div>
-        <strong>Need Help?</strong>
-        <p>Contact your administrator</p>
+    <aside class="sidebar">
+      <!-- School picture -->
+      <div class="sidebar-header">
+        <img
+          src="@/assets/photo/OSLC Logo (remove bg).webp"
+          alt="OSLC School Logo"
+          class="school-logo"
+        />
       </div>
-    </div>
 
-    <button class="logout-button" @click="router.push('/login')">
-      <span>⇥</span>
-      Logout
-    </button>
+      <!-- Main menu -->
+      <!-- <div class="menu-label">MAIN MENU</div> -->
 
-  </div>
+      <nav class="sidebar-menu">
+        <button
+          v-for="item in menuItems"
+          :key="item.name"
+          class="menu-item"
+          :class="{ active: item.name === 'Dashboard' }"
+          @click="goTo(item.path)"
+        >
+          <span class="menu-icon">{{ item.icon }}</span>
+          <span>{{ item.name }}</span>
+        </button>
+      </nav>
 
-</aside>
+      <!-- Bottom section -->
+      <div class="sidebar-bottom">
+        <div class="sidebar-help">
+          <div class="help-icon">?</div>
+          <div>
+            <strong>Need Help?</strong>
+            <p>Contact your administrator</p>
+          </div>
+        </div>
 
+        <button class="logout-button" @click="router.push('/login')">
+          <span>⇥</span>
+          Logout
+        </button>
+      </div>
+    </aside>
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
-
       <!-- TOP HEADER / NAVBAR -->
       <header class="top-navbar">
-
         <div class="navbar-left">
           <h2>Hello Admin</h2>
           <p>Welcome back! Here's what's happening today.</p>
         </div>
 
         <div class="navbar-right">
-
           <!-- NOTIFICATION -->
           <div class="notification-wrapper">
-
-            <button
-              class="notification-button"
-              @click="toggleNotifications"
-            >
+            <button class="notification-button" @click="toggleNotifications">
               <span class="bell-icon">♧</span>
 
-              <span
-                v-if="reminders.length > 0"
-                class="notification-badge"
-              >
+              <span v-if="reminders.length > 0" class="notification-badge">
                 {{ reminders.length }}
               </span>
             </button>
 
             <!-- NOTIFICATION DROPDOWN -->
-            <div
-              v-if="notificationOpen"
-              class="notification-dropdown"
-            >
+            <div v-if="notificationOpen" class="notification-dropdown">
               <div class="notification-header">
                 <div>
                   <h3>Notifications</h3>
                   <p>Payment reminders</p>
                 </div>
 
-                <button
-                  class="close-button"
-                  @click="closeNotifications"
-                >
-                  ×
-                </button>
+                <button class="close-button" @click="closeNotifications">×</button>
               </div>
 
-              <div
-                v-if="reminders.length === 0"
-                class="no-notifications"
-              >
+              <div v-if="reminders.length === 0" class="no-notifications">
                 <span>♧</span>
                 <p>No new payment reminders</p>
               </div>
@@ -212,23 +182,14 @@ const openInvoices = () => {
                     <small>Due: {{ reminder.dueDate }}</small>
                   </div>
 
-                  <span
-                    class="reminder-status"
-                    :class="reminder.status.toLowerCase()"
-                  >
+                  <span class="reminder-status" :class="reminder.status.toLowerCase()">
                     {{ reminder.status }}
                   </span>
                 </div>
               </div>
 
-              <button
-                class="notification-footer"
-                @click="openInvoices"
-              >
-                View All Invoices →
-              </button>
+              <button class="notification-footer" @click="openInvoices">View All Invoices →</button>
             </div>
-
           </div>
 
           <!-- ADMIN PROFILE -->
@@ -239,16 +200,13 @@ const openInvoices = () => {
               <span>Super Admin</span>
             </div>
           </div>
-
         </div>
       </header>
 
       <!-- DASHBOARD BODY -->
       <div class="dashboard-body">
-
         <!-- SUMMARY CARDS -->
         <section class="stats-grid">
-
           <div class="stat-card">
             <div class="stat-top">
               <div class="stat-icon student-icon">♙</div>
@@ -288,15 +246,12 @@ const openInvoices = () => {
             <h2>{{ summary.unpaidInvoices.toLocaleString() }}</h2>
             <span class="stat-description">Awaiting payment</span>
           </div>
-
         </section>
 
         <!-- INCOME AND QUICK ACCESS -->
         <section class="content-grid">
-
           <!-- INCOME OVERVIEW -->
           <div class="content-card income-card">
-
             <div class="card-header">
               <div>
                 <h3>Income Overview</h3>
@@ -338,15 +293,11 @@ const openInvoices = () => {
               </div>
             </div>
 
-            <p class="chart-note">
-              Connect monthly revenue data to display actual income.
-            </p>
-
+            <p class="chart-note">Connect monthly revenue data to display actual income.</p>
           </div>
 
           <!-- QUICK ACCESS -->
           <div class="content-card quick-card">
-
             <div class="card-header">
               <div>
                 <h3>Quick Access</h3>
@@ -366,23 +317,18 @@ const openInvoices = () => {
                 <span class="quick-arrow">›</span>
               </button>
             </div>
-
           </div>
-
         </section>
 
         <!-- RECENT ACTIVITY -->
         <section class="content-card activity-card">
-
           <div class="card-header">
             <div>
               <h3>Recent Payment Reminders</h3>
               <p>Overview of outstanding student invoices</p>
             </div>
 
-            <button class="view-all-button" @click="goTo('/invoice')">
-              View All →
-            </button>
+            <button class="view-all-button" @click="goTo('/invoice')">View All →</button>
           </div>
 
           <div v-if="reminders.length === 0" class="empty-state">
@@ -404,19 +350,13 @@ const openInvoices = () => {
               </thead>
 
               <tbody>
-                <tr
-                  v-for="item in reminders"
-                  :key="item.id"
-                >
+                <tr v-for="item in reminders" :key="item.id">
                   <td>{{ item.studentName }}</td>
                   <td>{{ item.invoiceNo }}</td>
                   <td>{{ formatMoney(item.amount) }}</td>
                   <td>{{ item.dueDate }}</td>
                   <td>
-                    <span
-                      class="status-badge"
-                      :class="item.status.toLowerCase()"
-                    >
+                    <span class="status-badge" :class="item.status.toLowerCase()">
                       {{ item.status }}
                     </span>
                   </td>
@@ -424,9 +364,7 @@ const openInvoices = () => {
               </tbody>
             </table>
           </div>
-
         </section>
-
       </div>
     </main>
   </div>
@@ -521,12 +459,9 @@ const openInvoices = () => {
   transition: 0.2s;
 }
 
-
-
 .menu-item:hover {
   background: #95bee7;
   color: #247bb8;
-  
 }
 
 .menu-item.active {
@@ -1136,15 +1071,15 @@ td {
 
 @media (max-width: 700px) {
   .sidebar {
-  width: 250px;
-  min-width: 250px;
-  min-height: 100vh;
-  background: #87CEEB !important;
-  border-right: 1px solid #75BFE3;
-  display: flex;
-  flex-direction: column;
-  padding: 25px 17px;
-}
+    width: 250px;
+    min-width: 250px;
+    min-height: 100vh;
+    background: #87ceeb !important;
+    border-right: 1px solid #75bfe3;
+    display: flex;
+    flex-direction: column;
+    padding: 25px 17px;
+  }
 
   .logo-section {
     justify-content: center;
@@ -1181,8 +1116,6 @@ td {
     gap: 12px;
   }
 
-
-
   .dashboard-body {
     padding: 18px 14px;
   }
@@ -1204,20 +1137,20 @@ td {
   }
 
   /* SCHOOL PICTURE */
-.sidebar-header {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 5px 0 20px;
-  margin-bottom: 35px;
-}
+  .sidebar-header {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 5px 0 20px;
+    margin-bottom: 35px;
+  }
 
-.school-logo {
-  width: 190px;
-  height: 110px;
-  object-fit: contain;
-}
+  .school-logo {
+    width: 190px;
+    height: 110px;
+    object-fit: contain;
+  }
 }
 
 @media (max-width: 400px) {
