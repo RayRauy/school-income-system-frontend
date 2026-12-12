@@ -19,179 +19,152 @@ import GuardianView from "@/views/guardian/GuardianView.vue";
 import GuardianCreateView from "@/views/guardian/GuardianCreateView.vue";
 import GuardianUpdateView from "@/views/guardian/GuardianUpdateView.vue";
 
-// Student management
-import StudentView from "@/views/student/StudentView.vue";
-
-// Teacher management
-// import TeacherView from "@/views/teacher/TeacherView.vue";
-
-// Course management
-// import CourseView from "@/views/course/CourseView.vue";
-
-// Invoice management
-// import InvoiceView from "@/views/invoice/InvoiceView.vue";
-
-// Report
-// import ReportView from "@/views/report/ReportView.vue";
-
-// Student Guardian
-// import StudentGuardianView from "@/views/studentGuardian/StudentGuardianView.vue";
-
-// Invoice Details
-// import InvoiceDetailView from "@/views/invoiceDetail/InvoiceDetailView.vue";
-
-// Course Teacher
-// import CourseTeacherView from "@/views/courseTeacher/CourseTeacherView.vue";
-
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      path: "/",
-      name: "login",
-      component: LoginView,
-    },
-    {
       path: "/login",
-      redirect: "/",
+      name: "login",
+      meta: { public: true },
+      component: () => import("../views/LoginView.vue"),
     },
     {
-      path: "/dashboard",
-      name: "dashboard",
-      component: DashboardView,
-    },
-    {
-      path: "/guardian-type",
-      name: "guardian-type",
-      component: GuardianTypeView,
-    },
-    {
-      path: "/guardian-type/create",
-      name: "guardian-type-create",
-      component: GuardianTypeCreateView,
-    },
-    {
-      path: "/guardian-type/:id/edit",
-      name: "guardian-type-update",
-      component: GuardianTypeUpdateView,
-    },
+      path: "/",
+      component: () => import("../layout/MainLayout.vue"),
+      children: [
+        {
+          path: "/dashboard",
+          name: "dashboard",
+          component: () => import("../views/DashboardView.vue"),
+        },
+        {
+          path: "/guardian-type",
+          name: "guardian-type",
+          component: () => import("../views/guardianType/GuardianTypeView.vue"),
+        },
+        {
+          path: "/guardian-type/create",
+          name: "guardian-type-create",
+          component: () => import("../views/guardianType/GuardianTypeCreateView.vue"),
+        },
+        {
+          path: "/guardian-type/:id/edit",
+          name: "guardian-type-update",
+          component: () => import("../views/guardianType/GuardianTypeUpdateView.vue"),
+        },
 
-    // User management
-    {
-      path: "/user",
-      name: "users",
-      component: UserView,
-    },
-    {
-      path: "/users/create",
-      name: "user-create",
-      component: UserCreateView,
-    },
-    {
-      path: "/users/edit/:id",
-      name: "user-update",
-      component: UserUpdateView,
-    },
+        // User management
+        {
+          path: "/user",
+          name: "user",
+          meta: { public: false }, // Mark the dashboard route as private
+          component: () => import("../views/user/UserView.vue"),
+        },
+        {
+          path: "/users/create",
+          name: "user-create",
+          component: () => import("../views/user/UserCreateView.vue"),
+        },
+        {
+          path: "/users/edit/:id",
+          name: "user-update",
+          component: () => import("../views/user/UserUpdateView.vue"),
+        },
 
-    {
-      path: "/guardian",
-      name: "guardian",
-      component: GuardianView,
-    },
-    {
-      path: "/guardians/create",
-      name: "guardian-create",
-      component: GuardianCreateView,
-    },
-    {
-      path: "/guardians/update/:id",
-      name: "guardian-update",
-      component: GuardianUpdateView,
-    },
+        {
+          path: "/guardian",
+          name: "guardian",
+          component: () => import("../views/guardian/GuardianView.vue"),
+        },
+        {
+          path: "/guardians/create",
+          name: "guardian-create",
+          component: () => import("../views/guardian/GuardianCreateView.vue"),
+        },
+        {
+          path: "/guardians/update/:id",
+          name: "guardian-update",
+          component: () => import("../views/guardian/GuardianUpdateView.vue"),
+        },
 
-    // Role management
-    {
-      path: "/role",
-      name: "role",
-      component: RoleView,
-    },
-    {
-      path: "/roles/create",
-      name: "role-create",
-      component: RoleCreateView,
-    },
-    {
-      path: "/roles/edit/:id",
-      name: "role-update",
-      component: RoleUpdateView,
-    },
+        // Role management
+        {
+          path: "/role",
+          name: "role",
+          component: () => import("../views/role/RoleView.vue"),
+        },
+        {
+          path: "/role/create",
+          name: "role-create",
+          component: () => import("../views/role/RoleCreateView.vue"),
+        },
+        {
+          path: "/role/edit/:id",
+          name: "role-update",
+          component: () => import("../views/role/RoleUpdateView.vue"),
+        },
 
-    // Student management
-    {
-      path: "/student",
-      name: "students",
-      component: StudentView,
-    },
 
-    {
-      path: "/students/create",
-      name: "create-student",
-      component: () => import("@/views/student/CreateStudentView.vue"),
-    },
+        {
+          path: "/students",
+          name: "students",
+          component: () => import("../views/student/StudentView.vue"),
+        },
 
-    // Teacher management
-    // {
-    //   path: "/teachers",
-    //   name: "teachers",
-    //   component: TeacherView,
-    // },
+        // Teacher management
+        // {
+        //   path: "/teacher",
+        //   name: "teacher",
+        //   component: TeacherView,
+        // },
 
-    // Course management
-    // {
-    //   path: "/courses",
-    //   name: "courses",
-    //   component: CourseView,
-    // },
+        {
+          path: "/course",
+          name: "course",
+          component: () => import("../views/course/CourseView.vue"),
+        },
 
-    // Invoice management
-    // {
-    //   path: "/invoices",
-    //   name: "invoices",
-    //   component: InvoiceView,
-    // },
+        // Invoice management
+        // {
+        //   path: "/invoice",
+        //   name: "invoice",
+        //   component: InvoiceView,
+        // },
 
-    // Reports
-    // {
-    //   path: "/reports",
-    //   name: "reports",
-    //   component: ReportView,
-    // },
+        // Reports
+        // {
+        //   path: "/report",
+        //   name: "report",
+        //   component: ReportView,
+        // },
 
-    // Student Guardian
-    // {
-    //   path: "/student-guardians",
-    //   name: "student-guardians",
-    //   component: StudentGuardianView,
-    // },
+        // Student Guardian
+        // {
+        //   path: "/student-guardian",
+        //   name: "student-guardian",
+        //   component: StudentGuardianView,
+        // },
 
-    // Invoice Details
-    // {
-    //   path: "/invoice-details",
-    //   name: "invoice-details",
-    //   component: InvoiceDetailView,
-    // },
+        // Invoice Details
+        // {
+        //   path: "/invoice-detail",
+        //   name: "invoice-detail",
+        //   component: InvoiceDetailView,
+        // },
 
-    // Course Teacher
-    // {
-    //   path: "/course-teachers",
-    //   name: "course-teachers",
-    //   component: CourseTeacherView,
-    // },
+        // Course Teacher
+        // {
+        //   path: "/course-teacher",
+        //   name: "course-teacher",
+        //   component: CourseTeacherView,
+        // },
 
-    {
-      path: "/about",
-      name: "about",
-      component: () => import("@/views/AboutView.vue"),
+        {
+          path: "/about",
+          name: "about",
+          component: () => import("@/views/AboutView.vue"),
+        },
+      ],
     },
   ],
 });

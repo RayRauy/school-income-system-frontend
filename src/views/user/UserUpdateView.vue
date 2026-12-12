@@ -1,8 +1,7 @@
-
 <script setup lang="ts">
 import { onMounted, onUnmounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { getRole, getUserById, updateUser, uploadProfileImage, } from "@/api/user";
+import { getRole, getUserById, updateUser, uploadProfileImage } from "@/api/user";
 import type { Role } from "@/model/role.model";
 
 const route = useRoute();
@@ -20,7 +19,6 @@ const imagePreview = ref("");
 const form = reactive({
   name: "",
   email: "",
-  password: "",
   profile: "",
   roleId: [] as number[],
 });
@@ -71,9 +69,7 @@ function cancelImageChange() {
   selectedImage.value = null;
   imagePreview.value = getProfileUrl(form.profile);
 
-  const input = document.querySelector<HTMLInputElement>(
-    "#profileImage",
-  );
+  const input = document.querySelector<HTMLInputElement>("#profileImage");
 
   if (input) input.value = "";
 }
@@ -88,29 +84,22 @@ async function loadUser() {
   errorMessage.value = "";
 
   try {
-    const [user, allRoles] = await Promise.all([
-      getUserById(userId),
-      getRole(),
-    ]);
+    const [user, allRoles] = await Promise.all([getUserById(userId), getRole()]);
 
     roles.value = allRoles;
 
     form.name = user.name;
     form.email = user.email;
-    form.profile = user.profile ?? "";
+    form.profile = user.profileUrl ?? "";
 
     imagePreview.value = getProfileUrl(form.profile);
 
     const currentRoleNames = new Set(user.roles ?? []);
 
-    form.roleId = allRoles
-      .filter((role) => currentRoleNames.has(role.name))
-      .map((role) => role.id);
+    form.roleId = allRoles.filter((role) => currentRoleNames.has(role.name)).map((role) => role.id);
   } catch (error: any) {
     errorMessage.value =
-      error.response?.data?.message ??
-      error.response?.data?.title ??
-      "Unable to load user.";
+      error.response?.data?.message ?? error.response?.data?.title ?? "Unable to load user.";
   } finally {
     loading.value = false;
   }
@@ -131,24 +120,20 @@ async function saveUser() {
     await updateUser(userId, {
       name: form.name,
       email: form.email,
-      password: form.password || undefined,
       profile: form.profile,
       roleId: form.roleId,
     });
 
     // 2. Upload a new image only if one was selected.
     if (selectedImage.value) {
-      const updatedUser = await uploadProfileImage(
-        userId,
-        selectedImage.value,
-      );
+      const updatedUser = await uploadProfileImage(userId, selectedImage.value);
 
       // Keep the returned profile path in the form.
       form.profile = updatedUser.profile ?? "";
     }
 
     // 3. Refresh the user list.
-    await router.push("/users");
+    await router.push("/user");
   } catch (error: any) {
     errorMessage.value =
       error.response?.data?.errors ??
@@ -173,9 +158,7 @@ onUnmounted(() => {
   <main class="page">
     <section class="form-card">
       <h1>Update User</h1>
-      <p class="subtitle">
-        Update the user information, profile image, and assigned roles.
-      </p>
+      <p class="subtitle">Update the user information, profile image, and assigned roles.</p>
 
       <p v-if="errorMessage" class="error">
         {{ errorMessage }}
@@ -188,21 +171,13 @@ onUnmounted(() => {
           <label class="field-title">Profile Image</label>
 
           <div class="image-preview">
-            <img
-              v-if="imagePreview"
-              :src="imagePreview"
-              alt="User profile"
-            />
+            <img v-if="imagePreview" :src="imagePreview" alt="User profile" />
 
-            <span v-else class="placeholder">
-              No image
-            </span>
+            <span v-else class="placeholder"> No image </span>
           </div>
 
           <div class="image-actions">
-            <label for="profileImage" class="upload-button">
-              Choose Image
-            </label>
+            <label for="profileImage" class="upload-button"> Choose Image </label>
 
             <input
               id="profileImage"
@@ -212,23 +187,14 @@ onUnmounted(() => {
               @change="selectImage"
             />
 
-            <button
-              v-if="selectedImage"
-              class="secondary"
-              type="button"
-              @click="cancelImageChange"
-            >
+            <button v-if="selectedImage" class="secondary" type="button" @click="cancelImageChange">
               Cancel Image Change
             </button>
           </div>
 
-          <p v-if="selectedImage" class="hint">
-            Selected: {{ selectedImage.name }}
-          </p>
+          <p v-if="selectedImage" class="hint">Selected: {{ selectedImage.name }}</p>
 
-          <p class="hint">
-            Maximum file size: 5 MB.
-          </p>
+          <p class="hint">Maximum file size: 5 MB.</p>
         </div>
 
         <label>
@@ -241,33 +207,13 @@ onUnmounted(() => {
           <input v-model="form.email" type="email" required />
         </label>
 
-        <label>
-          New Password (optional)
-          <input
-            v-model="form.password"
-            type="password"
-            minlength="6"
-            placeholder="Leave blank to keep current password"
-          />
-        </label>
-
         <fieldset>
           <legend>Assign Roles</legend>
 
-          <p v-if="roles.length === 0">
-            No roles available.
-          </p>
+          <p v-if="roles.length === 0">No roles available.</p>
 
-          <label
-            v-for="role in roles"
-            :key="role.id"
-            class="role-option"
-          >
-            <input
-              v-model="form.roleId"
-              type="checkbox"
-              :value="role.id"
-            />
+          <label v-for="role in roles" :key="role.id" class="role-option">
+            <input v-model="form.roleId" type="checkbox" :value="role.id" />
             <span>{{ role.name }}</span>
           </label>
         </fieldset>
@@ -277,12 +223,7 @@ onUnmounted(() => {
             {{ saving ? "Saving..." : "Save Changes" }}
           </button>
 
-          <button
-            class="secondary"
-            type="button"
-            :disabled="saving"
-            @click="router.push('/users')"
-          >
+          <button class="secondary" type="button" :disabled="saving" @click="router.push('/user')">
             Cancel
           </button>
         </div>

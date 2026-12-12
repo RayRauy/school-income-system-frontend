@@ -19,11 +19,28 @@
     "loading": "កំពុងផ្ទុក..."
   },
   "auth": {
+    "welcome_back": "សូមស្វាគមន៍ត្រឡប់មកវិញ",
     "login": "ចូលគណនី",
     "email": "អ៊ីមែល",
-    "password": "ពាក្យសម្ងាត់"
+    "password": "ពាក្យសម្ងាត់",
+    "sign_in_to_continue_to_your_account": "ចូលដើម្បីបន្តទៅកាន់គណនីរបស់អ្នក",
+    "enter_your_email": "បញ្ចូលអ៊ីមែលរបស់អ្នក",
+    "enter_your_password": "បញ្ចូលពាក្យសម្ងាត់របស់អ្នក",
+    "verification_image": "រូបភាពផ្ទៀងផ្ទាត់",
+    "verification_code": "លេខកូដផ្ទៀងផ្ទាត់",
+    "please_wait": "សូមរងចាំ {{ retryAfter }} វិនាទីមុនពេលព្យាយាមម្តងទៀត",
+    "try_again_in": "សូមព្យាយាមម្តងទៀតក្នុង {{ retryAfter }} វិនាទី",
+    "enter_captcha_code": "បញ្ចូលលេខកូដ CAPTCHA",
+    "signing_in": "កំពុងចូល...",
+    "secure_login": "ចូលសុវត្រ",
+    "hide": "លាក់",
+    "show": "បង្ហាញ",
+    "logout": "ចាកចេញ"
   },
   "breadcrumb": {
-  "pages": "ទំព័រ"
-}
+    "pages": "ទំព័រ",
+    "of": "នៃ",
+    "next": "បន្ទាប់",
+    "previous": "មុន"
+  }
 }

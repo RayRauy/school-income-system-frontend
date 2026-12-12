@@ -1,190 +1,174 @@
-
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted } from "vue";
 import {
   getGuardianTypes,
   createGuardianType,
   updateGuardianType,
   deleteGuardianType,
-} from '@/api/guardianType'
-import type { GuardianType } from '@/model/guardian-type.model'
+} from "@/api/guardianType";
+import type { GuardianType } from "@/model/guardian-type.model";
+import { useI18n } from "vue-i18n";
 
-const guardianTypes = ref<GuardianType[]>([])
+const { t } = useI18n();
+const guardianTypes = ref<GuardianType[]>([]);
 
-const loading = ref(false)
-const saving = ref(false)
-const errorMessage = ref('')
-const successMessage = ref('')
+const loading = ref(false);
+const saving = ref(false);
+const errorMessage = ref("");
+const successMessage = ref("");
 
 // Pagination
-const currentPage = ref(0)
-const pageSize = ref(10)
-const totalPages = ref(0)
-const totalElements = ref(0)
+const currentPage = ref(0);
+const pageSize = ref(10);
+const totalPages = ref(0);
+const totalElements = ref(0);
 
 // Form
-const showModal = ref(false)
-const isEditing = ref(false)
-const selectedId = ref<number | null>(null)
-const guardianTypeName = ref('')
+const showModal = ref(false);
+const isEditing = ref(false);
+const selectedId = ref<number | null>(null);
+const guardianTypeName = ref("");
 
 // Fetch guardian types
 const fetchGuardianTypes = async () => {
-  loading.value = true
-  errorMessage.value = ''
+  loading.value = true;
+  errorMessage.value = "";
 
   try {
-    const response = await getGuardianTypes(
-      currentPage.value,
-      pageSize.value,
-    )
+    const response = await getGuardianTypes(currentPage.value, pageSize.value);
 
-    const pageData = response.data
+    const pageData = response.data;
 
-    guardianTypes.value = pageData.data ?? []
-    totalPages.value = pageData.pagination?.totalPages ?? 0
-    totalElements.value = pageData.pagination?.totalElements ?? 0
-
+    guardianTypes.value = pageData.data ?? [];
+    totalPages.value = pageData.pagination?.totalPages ?? 0;
+    totalElements.value = pageData.pagination?.totalElements ?? 0;
   } catch (error) {
-    console.error('Failed to fetch guardian types:', error)
+    console.error("Failed to fetch guardian types:", error);
 
-    guardianTypes.value = []
-    totalPages.value = 0
-    totalElements.value = 0
+    guardianTypes.value = [];
+    totalPages.value = 0;
+    totalElements.value = 0;
 
-    errorMessage.value = 'Unable to load guardian types.'
+    errorMessage.value = "Unable to load guardian types.";
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-}
+};
 
 // Open create modal
 const openCreateModal = () => {
-  isEditing.value = false
-  selectedId.value = null
-  guardianTypeName.value = ''
-  errorMessage.value = ''
-  showModal.value = true
-}
+  isEditing.value = false;
+  selectedId.value = null;
+  guardianTypeName.value = "";
+  errorMessage.value = "";
+  showModal.value = true;
+};
 
 // Open edit modal
 const openEditModal = (guardian: GuardianType) => {
-  isEditing.value = true
-  selectedId.value = guardian.id
-  guardianTypeName.value = guardian.name
-  errorMessage.value = ''
-  showModal.value = true
-}
+  isEditing.value = true;
+  selectedId.value = guardian.id;
+  guardianTypeName.value = guardian.name;
+  errorMessage.value = "";
+  showModal.value = true;
+};
 
 // Close modal
 const closeModal = () => {
-  showModal.value = false
-  guardianTypeName.value = ''
-  selectedId.value = null
-  errorMessage.value = ''
-}
+  showModal.value = false;
+  guardianTypeName.value = "";
+  selectedId.value = null;
+  errorMessage.value = "";
+};
 
 // Create or update guardian type
 const saveGuardianType = async () => {
-  const name = guardianTypeName.value.trim()
+  const name = guardianTypeName.value.trim();
 
   if (!name) {
-    errorMessage.value = 'Please enter guardian type name.'
-    return
+    errorMessage.value = "Please enter guardian type name.";
+    return;
   }
 
-  saving.value = true
-  errorMessage.value = ''
-  successMessage.value = ''
+  saving.value = true;
+  errorMessage.value = "";
+  successMessage.value = "";
 
   try {
     if (isEditing.value && selectedId.value !== null) {
-      await updateGuardianType(selectedId.value, { name })
+      await updateGuardianType(selectedId.value, { name });
 
-      successMessage.value = 'Guardian type updated successfully.'
+      successMessage.value = "Guardian type updated successfully.";
     } else {
-      await createGuardianType({ name })
+      await createGuardianType({ name });
 
-      successMessage.value = 'Guardian type created successfully.'
-      currentPage.value = 0
+      successMessage.value = "Guardian type created successfully.";
+      currentPage.value = 0;
     }
 
-    closeModal()
-    await fetchGuardianTypes()
-
+    closeModal();
+    await fetchGuardianTypes();
   } catch (error) {
-    console.error('Failed to save guardian type:', error)
-    errorMessage.value = 'Unable to save guardian type. Please try again.'
+    console.error("Failed to save guardian type:", error);
+    errorMessage.value = "Unable to save guardian type. Please try again.";
   } finally {
-    saving.value = false
+    saving.value = false;
   }
-}
+};
 
 // Delete guardian type
 const removeGuardianType = async (id: number) => {
-  const confirmed = window.confirm(
-    'Are you sure you want to delete this guardian type?',
-  )
+  const confirmed = window.confirm("Are you sure you want to delete this guardian type?");
 
-  if (!confirmed) return
+  if (!confirmed) return;
 
-  loading.value = true
-  errorMessage.value = ''
-  successMessage.value = ''
+  loading.value = true;
+  errorMessage.value = "";
+  successMessage.value = "";
 
   try {
-    await deleteGuardianType(id)
+    await deleteGuardianType(id);
 
-    successMessage.value = 'Guardian type deleted successfully.'
+    successMessage.value = "Guardian type deleted successfully.";
 
     // Move to previous page if current page becomes empty
-    if (
-      guardianTypes.value.length === 1 &&
-      currentPage.value > 0
-    ) {
-      currentPage.value--
+    if (guardianTypes.value.length === 1 && currentPage.value > 0) {
+      currentPage.value--;
     }
 
-    await fetchGuardianTypes()
-
+    await fetchGuardianTypes();
   } catch (error) {
-    console.error('Failed to delete guardian type:', error)
-    errorMessage.value = 'Unable to delete guardian type.'
+    console.error("Failed to delete guardian type:", error);
+    errorMessage.value = "Unable to delete guardian type.";
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-}
+};
 
 // Previous page
 const previousPage = async () => {
   if (currentPage.value > 0 && !loading.value) {
-    currentPage.value--
-    await fetchGuardianTypes()
+    currentPage.value--;
+    await fetchGuardianTypes();
   }
-}
+};
 
 // Next page
 const nextPage = async () => {
-  if (
-    currentPage.value < totalPages.value - 1 &&
-    !loading.value
-  ) {
-    currentPage.value++
-    await fetchGuardianTypes()
+  if (currentPage.value < totalPages.value - 1 && !loading.value) {
+    currentPage.value++;
+    await fetchGuardianTypes();
   }
-}
+};
 
 // Initial loading
 onMounted(() => {
-  fetchGuardianTypes()
-})
+  fetchGuardianTypes();
+});
 </script>
-
-
 
 <template>
   <div class="page-container">
-
     <!-- Header -->
     <div class="page-header">
       <div>
@@ -192,51 +176,35 @@ onMounted(() => {
         <p>Manage your guardian type information.</p>
       </div>
 
-      <button
-        class="create-button"
-        @click="openCreateModal"
-      >
-        + Add Guardian Type
-      </button>
+      <button class="create-button" @click="openCreateModal">+ Add Guardian Type</button>
     </div>
 
     <!-- Success Message -->
     <div v-if="successMessage" class="success-message">
       {{ successMessage }}
 
-      <button @click="successMessage = ''">
-        ×
-      </button>
+      <button @click="successMessage = ''">×</button>
     </div>
 
     <!-- Error Message -->
     <div v-if="errorMessage && !showModal" class="error-message">
       {{ errorMessage }}
 
-      <button @click="fetchGuardianTypes">
-        Try Again
-      </button>
+      <button @click="fetchGuardianTypes">Try Again</button>
     </div>
 
     <!-- Table -->
     <div class="table-card">
-
       <div class="table-info">
         <span>Total records: {{ totalElements }}</span>
 
-        <button
-          class="refresh-button"
-          :disabled="loading"
-          @click="fetchGuardianTypes"
-        >
+        <button class="refresh-button" :disabled="loading" @click="fetchGuardianTypes">
           Refresh
         </button>
       </div>
 
       <!-- Loading -->
-      <div v-if="loading" class="message">
-        Loading guardian types...
-      </div>
+      <div v-if="loading" class="message">Loading guardian types...</div>
 
       <!-- Data Table -->
       <div v-else class="table-wrapper">
@@ -250,24 +218,15 @@ onMounted(() => {
           </thead>
 
           <tbody>
-            <tr
-              v-for="guardian in guardianTypes"
-              :key="guardian.id"
-            >
+            <tr v-for="guardian in guardianTypes" :key="guardian.id">
               <td>{{ guardian.id }}</td>
 
               <td>{{ guardian.name }}</td>
 
-
               <!-- Actions -->
               <td>
                 <div class="action-buttons">
-
-                  <button
-                    class="edit-button"
-                    @click="openEditModal(guardian)"
-                    :disabled="loading"
-                  >
+                  <button class="edit-button" @click="openEditModal(guardian)" :disabled="loading">
                     Edit
                   </button>
 
@@ -278,16 +237,13 @@ onMounted(() => {
                   >
                     Delete
                   </button>
-
                 </div>
               </td>
             </tr>
 
             <!-- Empty -->
             <tr v-if="guardianTypes.length === 0">
-              <td colspan="4" class="empty">
-                No guardian types found.
-              </td>
+              <td colspan="4" class="empty">No guardian types found.</td>
             </tr>
           </tbody>
         </table>
@@ -296,57 +252,37 @@ onMounted(() => {
       <!-- Pagination -->
       <div class="pagination">
         <span>
-          Page {{ totalPages === 0 ? 0 : currentPage + 1 }}
-          of {{ totalPages }}
+          {{ t("breadcrumb.pages") }} {{ totalPages === 0 ? 0 : currentPage + 1 }}
+          {{ t("breadcrumb.of") }}
+          {{ totalPages }}
         </span>
 
         <div class="pagination-buttons">
-          <button
-            :disabled="currentPage === 0 || loading"
-            @click="previousPage"
-          >
-            Previous
+          <button :disabled="currentPage === 0 || loading" @click="previousPage">
+            {{ t("breadcrumb.previous") }}
           </button>
 
-          <button
-            :disabled="currentPage >= totalPages - 1 || loading"
-            @click="nextPage"
-          >
-            Next
+          <button :disabled="currentPage >= totalPages - 1 || loading" @click="nextPage">
+            {{ t("breadcrumb.next") }}
           </button>
         </div>
       </div>
-
     </div>
 
     <!-- Create / Update Modal -->
     <div v-if="showModal" class="modal-overlay">
       <div class="modal">
-
         <div class="modal-header">
           <h2>
-            {{
-              isEditing
-                ? 'Update Guardian Type'
-                : 'Create Guardian Type'
-            }}
+            {{ isEditing ? "Update Guardian Type" : "Create Guardian Type" }}
           </h2>
 
-          <button
-            class="close-button"
-            @click="closeModal"
-            :disabled="saving"
-          >
-            ×
-          </button>
+          <button class="close-button" @click="closeModal" :disabled="saving">×</button>
         </div>
 
         <form @submit.prevent="saveGuardianType">
-
           <div class="form-group">
-            <label for="guardianName">
-              Guardian Type Name
-            </label>
+            <label for="guardianName"> Guardian Type Name </label>
 
             <input
               id="guardianName"
@@ -363,37 +299,19 @@ onMounted(() => {
           </div>
 
           <div class="modal-actions">
-            <button
-              type="button"
-              class="cancel-button"
-              @click="closeModal"
-              :disabled="saving"
-            >
+            <button type="button" class="cancel-button" @click="closeModal" :disabled="saving">
               Cancel
             </button>
 
-            <button
-              type="submit"
-              class="save-button"
-              :disabled="saving"
-            >
-              {{
-                saving
-                  ? 'Saving...'
-                  : isEditing
-                    ? 'Update'
-                    : 'Create'
-              }}
+            <button type="submit" class="save-button" :disabled="saving">
+              {{ saving ? "Saving..." : isEditing ? "Update" : "Create" }}
             </button>
           </div>
-
         </form>
       </div>
     </div>
-
   </div>
 </template>
-
 
 <style scoped>
 .page-container {
