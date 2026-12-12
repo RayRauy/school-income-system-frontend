@@ -20,7 +20,7 @@ import GuardianCreateView from "@/views/guardian/GuardianCreateView.vue";
 import GuardianUpdateView from "@/views/guardian/GuardianUpdateView.vue";
 
 // Student management
-// import StudentView from "@/views/student/StudentView.vue";
+import StudentView from "@/views/student/StudentView.vue";
 
 // Teacher management
 // import TeacherView from "@/views/teacher/TeacherView.vue";
@@ -127,11 +127,17 @@ const router = createRouter({
     },
 
     // Student management
-    // {
-    //   path: "/students",
-    //   name: "students",
-    //   component: StudentView,
-    // },
+    {
+      path: "/student",
+      name: "students",
+      component: StudentView,
+    },
+
+    {
+      path: "/students/create",
+      name: "create-student",
+      component: () => import("@/views/student/CreateStudentView.vue"),
+    },
 
     // Teacher management
     // {
