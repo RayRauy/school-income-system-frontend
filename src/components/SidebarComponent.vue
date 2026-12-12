@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { useRouter } from "vue-router";
+import { useAuthStore } from "@/stores/auth";
+import api from "@/api/axios";
+import { useI18n } from "vue-i18n";
 
 const router = useRouter();
+const authStore = useAuthStore();
+const { t } = useI18n();
 
 const menuItems = [
   // { name: 'Dashboard', icon: '▦', path: '/dashboard' },
@@ -18,7 +23,16 @@ const menuItems = [
   { name: "Invoice Details", icon: "♙", path: "/invoice-detail" },
   { name: "Course Teacher", icon: "♙", path: "/course-teacher" },
 ];
-
+const handleLogout = async () => {
+  try {
+    await api.post("/auth/logout", {
+      refreshToken: authStore.refreshToken,
+    });
+  } finally {
+    authStore.logout();
+    router.push("/login");
+  }
+};
 const goTo = (path: string) => {
   router.push(path);
 };
@@ -62,9 +76,9 @@ const goTo = (path: string) => {
         </div>
       </div>
 
-      <button class="logout-button" @click="router.push('/login')">
+      <button class="logout-button" @click="handleLogout">
         <span>⇥</span>
-        Logout
+        <span>{{ t("auth.logout") }}</span>
       </button>
     </div>
   </aside>

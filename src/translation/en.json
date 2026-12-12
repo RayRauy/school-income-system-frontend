@@ -19,11 +19,28 @@
     "loading": "Loading..."
   },
   "auth": {
+    "welcome_back": "Welcome Back",
     "login": "Login",
     "email": "Email",
-    "password": "Password"
+    "password": "Password",
+    "sign_in_to_continue_to_your_account": "Sign in to continue to your account",
+    "enter_your_email": "Enter your email",
+    "enter_your_password": "Enter your password",
+    "verification_image": "Verification Image",
+    "verification_code": "Verification Code",
+    "please_wait": "Please wait {{ retryAfter }} seconds before trying again.",
+    "try_again_in": "Please try again in {{ retryAfter }} seconds.",
+    "enter_captcha_code": "Enter the CAPTCHA code",
+    "signing_in": "Signing in...",
+    "secure_login": "Secure Login",
+    "hide": "Hide",
+    "show": "Show",
+    "logout": "Logout"
   },
   "breadcrumb": {
-  "pages": "Pages"
-}
+    "pages": "Page",
+    "of": "of",
+    "next": "Next",
+    "previous": "Previous"
+  }
 }
