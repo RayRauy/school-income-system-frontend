@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Sidebar from "@/components/SidebarComponent.vue";
-import Navbar from "@/components/NavbarComponent.vue";
+import Sidebar from "@/components/SideBar.vue";
+import Navbar from "@/components/NavBar.vue";
 </script>
 
 <template>
