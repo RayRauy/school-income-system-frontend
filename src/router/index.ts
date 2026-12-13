@@ -19,6 +19,21 @@ import GuardianView from "@/views/guardian/GuardianView.vue";
 import GuardianCreateView from "@/views/guardian/GuardianCreateView.vue";
 import GuardianUpdateView from "@/views/guardian/GuardianUpdateView.vue";
 
+import InvoiceView from "@/views/invoice/InvoiceView.vue";
+import CourseCreateView from "@/views/course/CourseCreateView.vue";
+import CourseView from "../views/course/CourseView.vue";
+
+import CourseUpdateView from "@/views/course/CourseUpdateView.vue";
+
+import CourseTypeView from "@/views/courseType/CourseTypeView.vue";
+
+import CourseTypeCreateView from "@/views/courseType/CourseTypeCreateView.vue";
+import CourseTypeUpdateView from "@/views/courseType/CourseTypeUpdateView.vue";
+
+import LevelTypeView from "../views/levelType/LevelTypeView.vue";
+import LevelTypeCreateView from "@/views/levelType/LevelTypeCreateView.vue";
+ import LevelTypeUpdateView from "@/views/levelType/LevelTypeUpdateView.vue";
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -123,13 +138,62 @@ const router = createRouter({
           name: "course",
           component: () => import("../views/course/CourseView.vue"),
         },
+        {
+          path: "/course/create",
+          name: "CreateCourse",
+          component: () => import("@/views/course/CourseCreateView.vue"),
+        },
+        {
+          path: "/course/:id/edit",
+          name: "UpdateCourse",
+          component: () => import("@/views/course/CourseUpdateView.vue"),
+        },
+
+
+
+        {
+          path: "/course-type",
+          name: "course-type",
+          component: () => import("../views/courseType/CourseTypeView.vue"),
+        },
+
+        {
+          path: "/course-type/create",
+          name: "CreateCourseType",
+          component: () => import("@/views/courseType/CourseTypeCreateView.vue"),
+        },
+        {
+          path: "/course-type/:id/edit",
+          name: "UpdateCourseType",
+          component: () => import("@/views/courseType/CourseTypeUpdateView.vue"),
+        },
+
+        {
+          path: "/level-type",
+          name: "level-type",
+          component: () => import("../views/levelType/LevelTypeView.vue"),
+        },
+        {
+          path: "/level-type/create",
+          name: "CreateLevelType",
+          component: () => import("../views/levelType/LevelTypeCreateView.vue"),
+        },
+
+        {
+          path: "/level-type/:id/edit",
+          name: "UpdateLevelType",
+          component: () =>
+            import("@/views/levelType/LevelTypeUpdateView.vue"),
+        },
+
+
 
         // Invoice management
-        // {
-        //   path: "/invoice",
-        //   name: "invoice",
-        //   component: InvoiceView,
-        // },
+        {
+          path: "/invoice",
+          name: "invoice",
+          component: InvoiceView,
+        },
 
         // Reports
         // {
@@ -138,11 +202,20 @@ const router = createRouter({
         //   component: ReportView,
         // },
 
-        // Student Guardian
         // {
-        //   path: "/student-guardian",
-        //   name: "student-guardian",
-        //   component: StudentGuardianView,
+        //   path: "/invoices/create",
+        //   name: "CreateInvoice",
+        //   component: () => import("@/views/invoice/CreateInvoiceView.vue"),
+        // },
+        // {
+        //   path: "/invoices/:id",
+        //   name: "InvoiceDetail",
+        //   component: () => import("@/views/invoice/InvoiceDetailView.vue"),
+        // },
+        // {
+        //   path: "/invoices/:id/edit",
+        //   name: "UpdateInvoice",
+        //   component: () => import("@/views/invoice/UpdateInvoiceView.vue"),
         // },
 
         // Invoice Details

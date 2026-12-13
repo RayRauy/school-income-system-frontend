@@ -83,8 +83,8 @@ const saveGuardian = async () => {
       currentAddress: form.value.currentAddress.trim(),
     })
 
-    window.alert('Guardian updated successfully.')
-    await router.push('/guardians')
+    // window.alert('Guardian updated successfully.')
+    await router.push('/guardian')
   } catch (error) {
     console.error(error)
     errorMessage.value = 'Unable to update guardian. Please try again.'

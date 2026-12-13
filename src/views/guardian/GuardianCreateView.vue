@@ -62,7 +62,7 @@ const saveGuardian = async () => {
       currentAddress: form.value.currentAddress.trim(),
     })
 
-    window.alert('Guardian created successfully.')
+    // window.alert('Guardian created successfully.')
     await router.push('/guardians')
   } catch (error) {
     console.error(error)
