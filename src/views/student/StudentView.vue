@@ -1,15 +1,40 @@
 
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from "vue";
-import { getStudents } from "@/api/student";
+import { getStudents, deleteStudent } from "@/api/student";
 import type { Student, StudentFilter } from "@/model/student.model";
 import type { Pagination } from "@/model/api-response.model";
 import { useRouter } from "vue-router";
 
 const router = useRouter();
+
+// ================= NAVIGATION =================
+
 function goToCreateStudent() {
-  router.push("/students/create");
+  router.push("/student/create");
 }
+
+function goToViewStudent(id: number) {
+  router.push(`/student/view/${id}`);
+}
+
+function goToUpdateStudent(id: number) {
+  router.push(`/student/edit/${id}`);
+}
+
+// ================= IMAGE =================
+
+function getImage(image?: string | null): string {
+  if (!image) return "";
+
+  if (/^https?:\/\//i.test(image)) {
+    return image;
+  }
+
+  return `http://localhost:9005/${image.replace(/^\/+/, "")}`;
+}
+
+// ================= STATE =================
 
 const students = ref<Student[]>([]);
 const loading = ref(false);
@@ -17,6 +42,8 @@ const errorMessage = ref("");
 
 const search = ref("");
 const statusFilter = ref("");
+
+const deletingStudentId = ref<number | null>(null);
 
 const pagination = ref<Pagination>({
   empty: true,
@@ -33,20 +60,23 @@ const pageSize = 10;
 
 let searchTimeout: ReturnType<typeof setTimeout> | undefined;
 
+// ================= FETCH STUDENTS =================
+
 async function fetchStudents(page = 0) {
   loading.value = true;
   errorMessage.value = "";
 
   try {
     const filters: StudentFilter = {
-  keyword: search.value.trim() || undefined,  
-  status: statusFilter.value || undefined,
-};
+      keyword: search.value.trim() || undefined,
+      status: statusFilter.value || undefined,
+    };
 
     const response = await getStudents(page, pageSize, filters);
 
     students.value = response.data ?? [];
     pagination.value = response.pagination;
+
   } catch (error: any) {
     console.error("Failed to load students:", error);
 
@@ -55,17 +85,18 @@ async function fetchStudents(page = 0) {
       "Unable to load students. Please try again.";
 
     students.value = [];
+
   } finally {
     loading.value = false;
   }
 }
 
-// Load students when page opens
+// ================= LIFECYCLE =================
+
 onMounted(() => {
   fetchStudents();
 });
 
-// Search with a short delay
 watch([search, statusFilter], () => {
   if (searchTimeout) {
     clearTimeout(searchTimeout);
@@ -82,6 +113,8 @@ onUnmounted(() => {
   }
 });
 
+// ================= PAGINATION =================
+
 function changePage(page: number) {
   if (
     page >= 0 &&
@@ -92,19 +125,66 @@ function changePage(page: number) {
   }
 }
 
-function getStudentName(student: Student) {
+// ================= STUDENT HELPERS =================
+
+function getStudentName(student: Student): string {
   return student.fullNameKh || student.fullNameEn || "-";
 }
 
-function getStatusClass(status: string) {
+function getStatusClass(status: string): string {
   return status?.toUpperCase() === "ACTIVE"
     ? "active"
     : "inactive";
+}
+
+// ================= DELETE STUDENT =================
+
+async function handleDelete(student: Student) {
+  // Prevent multiple delete requests
+  if (deletingStudentId.value !== null) {
+    return;
+  }
+
+  const confirmed = window.confirm(
+    `Are you sure you want to delete ${getStudentName(student)} (${student.studentNo})?`
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  deletingStudentId.value = student.id;
+
+  try {
+    // Call Delete API
+    await deleteStudent(student.id);
+
+    // Go to previous page if current page becomes empty
+    const nextPage =
+      students.value.length === 1 &&
+      pagination.value.pageNumber > 0
+        ? pagination.value.pageNumber - 1
+        : pagination.value.pageNumber;
+
+    // Refresh student list
+    await fetchStudents(nextPage);
+
+  } catch (error: any) {
+    console.error("Failed to delete student:", error);
+
+    errorMessage.value =
+      error.response?.data?.message ||
+      "Unable to delete student. Please try again.";
+
+  } finally {
+    deletingStudentId.value = null;
+  }
 }
 </script>
 
 <template>
   <div class="student-page">
+
     <!-- Page Header -->
     <div class="page-header">
       <div>
@@ -112,13 +192,17 @@ function getStatusClass(status: string) {
         <p>Manage and organize student records</p>
       </div>
 
-      <button class="create-btn" @click="goToCreateStudent">
+      <button
+        class="create-btn"
+        @click="goToCreateStudent"
+      >
         + Create Student
       </button>
     </div>
 
     <!-- Table Container -->
     <div class="table-container">
+
       <div class="table-heading">
         <h2>All Students</h2>
       </div>
@@ -144,31 +228,38 @@ function getStatusClass(status: string) {
           <thead>
             <tr>
               <th>STUDENT NO.</th>
+              <th>STUDENT IMAGE</th>
               <th>STUDENT NAME</th>
               <th>GENDER</th>
+              <th>DATE OF BIRTH</th>
               <th>STATUS</th>
               <th>ACTIONS</th>
             </tr>
           </thead>
 
           <tbody>
+
             <tr v-if="loading">
-              <td colspan="5" class="empty">
+              <td colspan="7" class="empty">
                 Loading students...
               </td>
             </tr>
 
             <tr v-else-if="errorMessage">
-              <td colspan="5" class="error">
+              <td colspan="7" class="error">
                 {{ errorMessage }}
-                <button class="retry-btn" @click="fetchStudents(pagination.pageNumber)">
+
+                <button
+                  class="retry-btn"
+                  @click="fetchStudents(pagination.pageNumber)"
+                >
                   Retry
                 </button>
               </td>
             </tr>
 
             <tr v-else-if="students.length === 0">
-              <td colspan="5" class="empty">
+              <td colspan="7" class="empty">
                 No students found.
               </td>
             </tr>
@@ -177,21 +268,45 @@ function getStatusClass(status: string) {
               v-for="student in students"
               :key="student.id"
             >
+
+              <!-- Student No. -->
               <td class="student-no">
                 {{ student.studentNo || "-" }}
               </td>
 
+              <!-- Student Image -->
               <td>
-                <div class="student-name">
-                  <span class="student-avatar">
-                    {{ getStudentName(student).charAt(0) }}
-                  </span>
-                  <span>{{ getStudentName(student) }}</span>
-                </div>
+                <img
+                  v-if="student.image"
+                  :src="getImage(student.image)"
+                  alt="Student Image"
+                  class="profile-image"
+                />
+
+                <span
+                  v-else
+                  class="student-avatar"
+                >
+                  {{ getStudentName(student).charAt(0) }}
+                </span>
               </td>
 
-              <td>{{ student.gender || "-" }}</td>
+              <!-- Student Name -->
+              <td class="student-name-text">
+                {{ getStudentName(student) }}
+              </td>
 
+              <!-- Gender -->
+              <td>
+                {{ student.gender || "-" }}
+              </td>
+
+              <!-- Date of Birth -->
+              <td>
+                {{ student.dateOfBirth || "-" }}
+              </td>
+
+              <!-- Status -->
               <td>
                 <span
                   class="status-badge"
@@ -201,21 +316,44 @@ function getStatusClass(status: string) {
                 </span>
               </td>
 
+              <!-- Actions -->
               <td>
                 <div class="action-buttons">
-                  <button class="action-btn view" title="View" disabled>
+
+                  <button
+                    class="action-btn view"
+                    title="View"
+                    :disabled="deletingStudentId !== null"
+                    @click="goToViewStudent(student.id)"
+                  >
                     View
                   </button>
 
-                  <button class="action-btn edit" title="Update" disabled>
+                  <button
+                    class="action-btn edit"
+                    title="Update"
+                    :disabled="deletingStudentId === student.id"
+                    @click="goToUpdateStudent(student.id)"
+                  >
                     Update
                   </button>
 
-                  <button class="action-btn delete" title="Delete" disabled>
-                    Delete
+                  <button
+                    class="action-btn delete"
+                    title="Delete"
+                    :disabled="deletingStudentId !== null"
+                    @click="handleDelete(student)"
+                  >
+                    {{
+                      deletingStudentId === student.id
+                        ? "Deleting..."
+                        : "Delete"
+                    }}
                   </button>
+
                 </div>
               </td>
+
             </tr>
           </tbody>
         </table>
@@ -223,15 +361,24 @@ function getStatusClass(status: string) {
 
       <!-- Pagination -->
       <div class="pagination">
+
         <p>
           Showing
-          {{ pagination.totalElements === 0 ? 0 : pagination.pageNumber * pagination.pageSize + 1 }}
+          {{
+            pagination.totalElements === 0
+              ? 0
+              : pagination.pageNumber * pagination.pageSize + 1
+          }}
           to
-          {{ pagination.pageNumber * pagination.pageSize + pagination.numberOfElements }}
+          {{
+            pagination.pageNumber * pagination.pageSize +
+            pagination.numberOfElements
+          }}
           of {{ pagination.totalElements }} students
         </p>
 
         <div class="page-buttons">
+
           <button
             :disabled="pagination.first || loading"
             @click="changePage(pagination.pageNumber - 1)"
@@ -240,7 +387,12 @@ function getStatusClass(status: string) {
           </button>
 
           <span class="page-number">
-            Page {{ pagination.totalPages === 0 ? 0 : pagination.pageNumber + 1 }}
+            Page
+            {{
+              pagination.totalPages === 0
+                ? 0
+                : pagination.pageNumber + 1
+            }}
             of {{ pagination.totalPages }}
           </span>
 
@@ -250,8 +402,10 @@ function getStatusClass(status: string) {
           >
             Next
           </button>
+
         </div>
       </div>
+
     </div>
   </div>
 </template>
@@ -388,10 +542,19 @@ th {
   font-weight: 600;
 }
 
-.student-name {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.profile-image,
+.student-avatar {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.student-name-text {
+  display: inline-block;
+  white-space: nowrap;
 }
 
 .student-avatar {
@@ -434,6 +597,7 @@ th {
   border-radius: 6px;
   font-size: 10px;
   font-weight: 600;
+  cursor: pointer;
 }
 
 .action-btn.view {

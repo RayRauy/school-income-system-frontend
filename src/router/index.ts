@@ -119,11 +119,25 @@ const router = createRouter({
           component: () => import("../views/role/RoleUpdateView.vue"),
         },
 
-
         {
-          path: "/students",
+          path: "/student",
           name: "students",
           component: () => import("../views/student/StudentView.vue"),
+        },
+        {
+          path: "/student/create",
+          name: "student-create",
+          component: () => import("../views/student/CreateStudentView.vue"),
+        },
+        {
+          path: "/student/edit/:id",
+          name: "student-update",
+          component: () => import("../views/student/UpdateStudentView.vue"),
+        },
+        {
+          path: "/student/view/:id",
+          name: "student-view",
+          component: () => import("../views/student/ViewStudentView.vue"),
         },
 
         // Teacher management
