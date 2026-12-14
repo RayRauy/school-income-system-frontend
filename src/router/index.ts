@@ -34,6 +34,8 @@ import LevelTypeView from "../views/levelType/LevelTypeView.vue";
 import LevelTypeCreateView from "@/views/levelType/LevelTypeCreateView.vue";
  import LevelTypeUpdateView from "@/views/levelType/LevelTypeUpdateView.vue";
 
+import CreateStudentEnrollmentView from "@/views/studentEnrollment/CreateStudentEnrollmentView.vue";
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -138,6 +140,23 @@ const router = createRouter({
           path: "/student/view/:id",
           name: "student-view",
           component: () => import("../views/student/ViewStudentView.vue"),
+        },
+        {
+          path: "/student-enrollment",
+          name: "StudentEnrollment",
+          component: () =>
+            import("@/views/studentEnrollment/StudentEnrollmentView.vue"),
+        },
+        {
+          path: "/student-enrollment/create",
+          name: "student-enrollment-create",
+          component: () => import("@/views/studentEnrollment/CreateStudentEnrollmentView.vue"),
+        },
+        {
+          path: "/student-enrollment/edit/:id",
+          name: "student-enrollment-update",
+          component: () =>
+            import("@/views/studentEnrollment/UpdateStudentEnrollmentView.vue"),
         },
 
         // Teacher management
