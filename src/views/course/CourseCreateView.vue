@@ -33,6 +33,25 @@ const saving = ref(false);
 const errorMessage = ref("");
 
 // Load dropdown options
+// const fetchDropdowns = async () => {
+//   loading.value = true;
+
+//   try {
+//     const [levels, types] = await Promise.all([
+//       getAllLevelTypes(),
+//       getAllCourseTypes(),
+//     ]);
+
+//     levelTypes.value = levels;
+//     courseTypes.value = types;
+//   } catch (error) {
+//     console.error("Failed to load dropdown data:", error);
+//     errorMessage.value = "Unable to load course types or levels.";
+//   } finally {
+//     loading.value = false;
+//   }
+// };
+
 const fetchDropdowns = async () => {
   loading.value = true;
 
@@ -42,8 +61,9 @@ const fetchDropdowns = async () => {
       getAllCourseTypes(),
     ]);
 
-    levelTypes.value = levels;
-    courseTypes.value = types;
+    levelTypes.value = levels.data.data ?? [];
+    courseTypes.value = types.data.data ?? [];
+
   } catch (error) {
     console.error("Failed to load dropdown data:", error);
     errorMessage.value = "Unable to load course types or levels.";
@@ -51,6 +71,7 @@ const fetchDropdowns = async () => {
     loading.value = false;
   }
 };
+
 
 // Submit course data
 const handleSubmit = async () => {

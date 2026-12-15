@@ -7,8 +7,8 @@ interface BaseApi<T> {
 }
 
 export const getAllCourseTypes = async (
-  page: number,
-  size: number,
+   page: number = 0,
+  size: number = 10,
   name?: string,
 ) => {
   return await api.get("/course-type", {
