@@ -20,6 +20,9 @@ import GuardianCreateView from "@/views/guardian/GuardianCreateView.vue";
 import GuardianUpdateView from "@/views/guardian/GuardianUpdateView.vue";
 
 import InvoiceView from "@/views/invoice/InvoiceView.vue";
+import InvoiceCreateView from "@/views/invoice/InvoiceCreateView.vue";
+
+
 import CourseCreateView from "@/views/course/CourseCreateView.vue";
 import CourseView from "../views/course/CourseView.vue";
 
@@ -202,11 +205,11 @@ const router = createRouter({
         //   component: ReportView,
         // },
 
-        // {
-        //   path: "/invoices/create",
-        //   name: "CreateInvoice",
-        //   component: () => import("@/views/invoice/CreateInvoiceView.vue"),
-        // },
+        {
+          path: "/invoices/create",
+          name: "CreateInvoice",
+          component: () => import("@/views/invoice/InvoiceCreateView.vue"),
+        },
         // {
         //   path: "/invoices/:id",
         //   name: "InvoiceDetail",

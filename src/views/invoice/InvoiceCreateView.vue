@@ -9,6 +9,26 @@ import type { Student } from "@/model/student.model";
 import type { CourseModel } from "@/model/course.model";
 import type { InvoiceRequest } from "@/model/invoice.model";
 
+import {
+  getAllLevelTypes,
+} from "@/api/levelType";
+
+import {
+  getAllCourseTypes,
+} from "@/api/courseType";
+
+import type {
+  LevelTypeModel,
+  CourseTypeModel,
+} from "@/model/course.model";
+
+const levelTypes = ref<LevelTypeModel[]>([]);
+const courseTypes = ref<CourseTypeModel[]>([]);
+
+const selectedLevelTypeId = ref<number | null>(null);
+const selectedCourseTypeId = ref<number | null>(null);
+const selectedCourseId = ref<number | null>(null);
+
 const router = useRouter();
 
 const students = ref<Student[]>([]);
@@ -21,6 +41,15 @@ const studentKeyword = ref("");
 
 const selectedCourseIds = ref<number[]>([]);
 
+// const toggleCourse = (courseId: number) => {
+//   if (selectedCourseIds.value.includes(courseId)) {
+//     selectedCourseIds.value =
+//       selectedCourseIds.value.filter((id) => id !== courseId);
+//   } else {
+//     selectedCourseIds.value.push(courseId);
+//   }
+// };
+
 const form = ref<InvoiceRequest>({
   studentId: 0,
   details: [],
@@ -29,6 +58,64 @@ const form = ref<InvoiceRequest>({
   discountValue: 0,
   remark: null,
 });
+
+
+
+const fetchLevelTypes = async () => {
+  try {
+    const response = await getAllLevelTypes(0, 30);
+    levelTypes.value = response.data.data ?? [];
+  } catch (error) {
+    console.error("Failed to load level types:", error);
+  }
+};
+
+const fetchCourseTypes = async () => {
+  try {
+    const response = await getAllCourseTypes(0, 30);
+    courseTypes.value = response.data.data ?? [];
+  } catch (error) {
+    console.error("Failed to load course types:", error);
+  }
+};
+const filteredCourses = computed(() => {
+  if (
+    selectedLevelTypeId.value === null ||
+    selectedCourseTypeId.value === null
+  ) {
+    return [];
+  }
+
+  return courses.value.filter(
+    (course) =>
+      course.levelTypeId === selectedLevelTypeId.value &&
+      course.courseTypeId === selectedCourseTypeId.value &&
+      !selectedCourseIds.value.includes(course.id),
+  );
+});
+
+
+const addSelectedCourse = () => {
+  if (selectedCourseId.value === null) {
+    errorMessage.value = "Please select a course.";
+    return;
+  }
+
+  if (selectedCourseIds.value.includes(selectedCourseId.value)) {
+    return;
+  }
+
+  selectedCourseIds.value.push(selectedCourseId.value);
+  selectedCourseId.value = null;
+  errorMessage.value = "";
+};
+
+const removeSelectedCourse = (courseId: number) => {
+  selectedCourseIds.value = selectedCourseIds.value.filter(
+    (id) => id !== courseId,
+  );
+};
+
 
 const selectedCourses = computed(() =>
   courses.value.filter((course) =>
@@ -65,14 +152,7 @@ const fetchCourses = async () => {
   }
 };
 
-const toggleCourse = (courseId: number) => {
-  if (selectedCourseIds.value.includes(courseId)) {
-    selectedCourseIds.value =
-      selectedCourseIds.value.filter((id) => id !== courseId);
-  } else {
-    selectedCourseIds.value.push(courseId);
-  }
-};
+
 
 const handleSubmit = async () => {
   errorMessage.value = "";
@@ -120,7 +200,7 @@ const handleSubmit = async () => {
   try {
     const response = await createInvoice(request);
 
-    alert(response.title || "Invoice created successfully!");
+    (response.title );
     router.push("/invoice");
   } catch (error) {
     console.error("Failed to create invoice:", error);
@@ -140,7 +220,12 @@ const goBack = () => {
 onMounted(async () => {
   loading.value = true;
 
-  await Promise.all([fetchStudents(), fetchCourses()]);
+  await Promise.all([
+    fetchStudents(),
+    fetchCourses(),
+    fetchLevelTypes(),
+    fetchCourseTypes(),
+  ]);
 
   loading.value = false;
 });
@@ -163,88 +248,173 @@ onMounted(async () => {
       <form @submit.prevent="handleSubmit">
 
         <!-- Student Information -->
-        <div class="form-section">
-          <h3>Student Information</h3>
+      
+<div class="form-section">
+  <h3>Student Information</h3>
 
-          <div class="form-group">
-            <label for="student">Select Student</label>
+  <div class="form-group">
+    <label for="studentSearch">Select Student</label>
 
-            <input
-              v-model="studentKeyword"
-              type="text"
-              placeholder="Search student by name or student number..."
-              @keyup.enter="fetchStudents"
-            />
+    <div class="search-student-container">
+      <input
+        id="studentSearch"
+        v-model="studentKeyword"
+        type="text"
+        placeholder="Search student by name or student number..."
+        class="search-student-box"
+        @keyup.enter="fetchStudents"
+      />
 
-            <button
-              type="button"
-              class="search-student-button"
-              @click="fetchStudents"
-            >
-              Search Student
-            </button>
+      <button
+        type="button"
+        class="search-student-button"
+        @click="fetchStudents"
+      >
+        Search Student
+      </button>
+    </div>
 
-            <select
-              id="student"
-              v-model.number="form.studentId"
-              required
-            >
-              <option :value="0" disabled>
-                -- Select Student --
-              </option>
+    <select
+      id="student"
+      v-model.number="form.studentId"
+      required
+    >
+      <option :value="0" disabled>
+        -- Select Student --
+      </option>
 
-              <option
-                v-for="student in students"
-                :key="student.id"
-                :value="student.id"
-              >
-                {{ student.studentNo }} -
-                {{ student.fullNameEn }}
-              </option>
-            </select>
-          </div>
-        </div>
+      <option
+        v-for="student in students"
+        :key="student.id"
+        :value="student.id"
+      >
+        {{ student.studentNo }} - {{ student.fullNameEn }}
+      </option>
+    </select>
+  </div>
+</div>
 
         <!-- Course Selection -->
-        <div class="form-section">
-          <h3>Select Courses</h3>
-          <p class="section-description">
-            Select one or more courses for this invoice.
-          </p>
+        
+<div class="form-section">
+  <h3>Select Courses</h3>
+  <p class="section-description">
+    Select level type, course type, and course to add courses to this invoice.
+  </p>
 
-          <div v-if="courses.length === 0" class="empty-message">
-            No courses available.
-          </div>
+  <div class="course-filter-grid">
+    <!-- Level Type -->
+    <div class="form-group">
+      <label>Level Type</label>
+      <select v-model="selectedLevelTypeId">
+        <option :value="null" disabled>
+          Select Level Type
+        </option>
 
-          <div v-else class="course-list">
-            <label
-              v-for="course in courses"
-              :key="course.id"
-              class="course-item"
-              :class="{
-                selected: selectedCourseIds.includes(course.id)
-              }"
-            >
-              <input
-                type="checkbox"
-                :checked="selectedCourseIds.includes(course.id)"
-                @change="toggleCourse(course.id)"
-              />
+        <option
+          v-for="level in levelTypes"
+          :key="level.id"
+          :value="level.id"
+        >
+          {{ level.name }}
+        </option>
+      </select>
+    </div>
 
-              <div class="course-info">
-                <strong>{{ course.name }}</strong>
-                <span>
-                  {{ course.levelTypeName }} ·
-                  {{ course.duration }} minutes
-                </span>
-              </div>
+    <!-- Course Type -->
+    <div class="form-group">
+      <label>Course Type</label>
+      <select
+        v-model="selectedCourseTypeId"
+        :disabled="selectedLevelTypeId === null"
+      >
+        <option :value="null" disabled>
+          Select Course Type
+        </option>
 
-              <strong class="course-price">
-                ${{ course.tuitionFee.toFixed(2) }}
-              </strong>
-            </label>
-          </div>
-        </div>
+        <option
+          v-for="type in courseTypes"
+          :key="type.id"
+          :value="type.id"
+        >
+          {{ type.name }}
+        </option>
+      </select>
+    </div>
+
+    <!-- Course -->
+    <div class="form-group">
+      <label>Course</label>
+      <select
+        v-model="selectedCourseId"
+        :disabled="
+          selectedLevelTypeId === null ||
+          selectedCourseTypeId === null
+        "
+      >
+        <option :value="null" disabled>
+          Select Course
+        </option>
+
+        <option
+          v-for="course in filteredCourses"
+          :key="course.id"
+          :value="course.id"
+        >
+          {{ course.name }} - ${{ course.tuitionFee }}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="add-course-button"
+    @click="addSelectedCourse"
+    :disabled="selectedCourseId === null"
+  >
+    + Add Course
+  </button>
+
+  <!-- Added Courses -->
+  <div class="added-courses">
+    <h4>Added Courses ({{ selectedCourses.length }})</h4>
+
+    <div
+      v-if="selectedCourses.length === 0"
+      class="empty-course-message"
+    >
+      No courses added yet.
+    </div>
+
+    <div
+      v-for="course in selectedCourses"
+      :key="course.id"
+      class="added-course-item"
+    >
+      <div class="added-course-info">
+        <strong>{{ course.name }}</strong>
+        <span>
+          {{ course.levelTypeName }} ·
+          {{ course.duration }} minutes
+        </span>
+      </div>
+
+      <strong class="added-course-price">
+        ${{ course.tuitionFee.toFixed(2) }}
+      </strong>
+
+      <button
+        type="button"
+        class="remove-course-button"
+        @click="removeSelectedCourse(course.id)"
+      >
+        Remove
+      </button>
+    </div>
+  </div>
+</div>
+
 
         <!-- Invoice Information -->
         <div class="form-section">
@@ -376,7 +546,7 @@ onMounted(async () => {
 }
 
 .invoice-form-card {
-  max-width: 900px;
+  max-width: 1000px;
   padding: 28px;
   background: white;
   border: 1px solid #e2e8f0;
@@ -434,21 +604,36 @@ onMounted(async () => {
   box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
 }
 
+.search-student-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.search-student-box {
+  width: 350px;
+  max-width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  box-sizing: border-box;
+}
+
 .search-student-button {
-  align-self: flex-start;
-  padding: 8px 14px;
+  padding: 10px 14px;
   background: #e0f2fe;
   color: #0369a1;
   border: none;
   border-radius: 7px;
   cursor: pointer;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .search-student-button:hover {
   background: #bae6fd;
 }
-
 .course-list {
   display: flex;
   flex-direction: column;
@@ -589,6 +774,105 @@ onMounted(async () => {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+
+.course-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.add-course-button {
+  padding: 10px 18px;
+  margin-bottom: 22px;
+  background: #0284c7;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-course-button:hover {
+  background: #0369a1;
+}
+
+.add-course-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.added-courses {
+  margin-top: 10px;
+}
+
+.added-courses h4 {
+  margin-bottom: 12px;
+  color: #334155;
+}
+
+.empty-course-message {
+  padding: 20px;
+  text-align: center;
+  color: #94a3b8;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+}
+
+.added-course-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 14px;
+  margin-bottom: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: white;
+}
+
+.added-course-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.added-course-info strong {
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.added-course-info span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.added-course-price {
+  color: #0369a1;
+  white-space: nowrap;
+}
+
+.remove-course-button {
+  padding: 7px 10px;
+  border: none;
+  border-radius: 6px;
+  background: #fee2e2;
+  color: #dc2626;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .course-filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .added-course-item {
+    flex-wrap: wrap;
+  }
+}
+
 
 @media (max-width: 640px) {
   .create-invoice-container {
