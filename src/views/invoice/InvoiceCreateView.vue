@@ -234,12 +234,19 @@ onMounted(async () => {
 <template>
   <div class="create-invoice-container">
     <div class="page-header">
+
+       <button class="back-button" @click="$router.push('/invoice')">
+          <i class="fas fa-arrow-left"></i>
+          ← Back
+        </button>
       <div>
         <h2>Create Invoice</h2>
         <p>Create a new student tuition invoice.</p>
-      </div>
-    </div>
 
+      </div>
+      
+    </div>
+   
     <div v-if="loading" class="loading-message">
       Loading students and courses...
     </div>
@@ -255,24 +262,7 @@ onMounted(async () => {
   <div class="form-group">
     <label for="studentSearch">Select Student</label>
 
-    <div class="search-student-container">
-      <input
-        id="studentSearch"
-        v-model="studentKeyword"
-        type="text"
-        placeholder="Search student by name or student number..."
-        class="search-student-box"
-        @keyup.enter="fetchStudents"
-      />
-
-      <button
-        type="button"
-        class="search-student-button"
-        @click="fetchStudents"
-      >
-        Search Student
-      </button>
-    </div>
+  
 
     <select
       id="student"
@@ -280,7 +270,7 @@ onMounted(async () => {
       required
     >
       <option :value="0" disabled>
-        -- Select Student --
+        Select Student 
       </option>
 
       <option
@@ -288,7 +278,7 @@ onMounted(async () => {
         :key="student.id"
         :value="student.id"
       >
-        {{ student.studentNo }} - {{ student.fullNameEn }}
+        {{ student.studentNo }}  {{ student.fullNameEn }}
       </option>
     </select>
   </div>
@@ -701,7 +691,25 @@ onMounted(async () => {
   border: 1px solid #e2e8f0;
   border-radius: 10px;
 }
+.back-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  margin-left: auto;
+  background: #e8f4ff;
+  color: #2584c7;
+  border: 1px solid #c8e3f8;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: 0.2s;
+}
 
+.back-button:hover {
+  background: #d5ebfc;
+}
 .summary-row,
 .summary-total {
   display: flex;

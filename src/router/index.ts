@@ -21,7 +21,8 @@ import GuardianUpdateView from "@/views/guardian/GuardianUpdateView.vue";
 
 import InvoiceView from "@/views/invoice/InvoiceView.vue";
 import InvoiceCreateView from "@/views/invoice/InvoiceCreateView.vue";
-
+import InvoiceDetailView from "@/views/invoice/InvoiceDetailView.vue";
+import InvoiceUpdateView from "@/views/invoice/InvoiceUpdateView.vue";
 
 import CourseCreateView from "@/views/course/CourseCreateView.vue";
 import CourseView from "../views/course/CourseView.vue";
@@ -243,16 +244,16 @@ const router = createRouter({
           name: "CreateInvoice",
           component: () => import("@/views/invoice/InvoiceCreateView.vue"),
         },
-        // {
-        //   path: "/invoices/:id",
-        //   name: "InvoiceDetail",
-        //   component: () => import("@/views/invoice/InvoiceDetailView.vue"),
-        // },
-        // {
-        //   path: "/invoices/:id/edit",
-        //   name: "UpdateInvoice",
-        //   component: () => import("@/views/invoice/UpdateInvoiceView.vue"),
-        // },
+        {
+          path: "/invoices/:id",
+          name: "InvoiceDetail",
+          component: () => import("@/views/invoice/InvoiceDetailView.vue"),
+        },
+        {
+          path: "/invoices/:id/edit",
+          name: "UpdateInvoice",
+          component: () => import("@/views/invoice/InvoiceUpdateView.vue"),
+        },
 
         // Invoice Details
         // {

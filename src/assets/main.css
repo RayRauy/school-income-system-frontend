@@ -64,3 +64,11 @@ img {
   font-weight: normal;
   font-style: normal;
 }
+
+
+.main-content {
+  margin-left: 250px;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 25px;
+}

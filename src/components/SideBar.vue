@@ -95,6 +95,7 @@ const goTo = (path: string) => {
 <style scoped>
 /* SIDEBAR */
 .sidebar {
+  position: fixed;
   width: 250px;
   min-width: 250px;
   min-height: 100vh;
@@ -104,6 +105,16 @@ const goTo = (path: string) => {
   flex-direction: column;
   padding: 20px 16px;
 }
+
+/* .sidebar {
+ 
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 250px;
+  overflow-y: auto;
+  z-index: 1000;
+} */
 
 .logo-section {
   display: flex;
