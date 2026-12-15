@@ -32,4 +32,13 @@ export interface StudentFilter {
 export type StudentRequest = Omit<
   Student,
   "id" | "createdAt" | "updatedBy"
+> & {
+  manualAddress: boolean;
+};
+
+export type StudentCreateRequest = Omit<
+  StudentRequest,
+  "studentNo"
 >;
+
+

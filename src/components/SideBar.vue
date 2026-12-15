@@ -9,8 +9,13 @@ const authStore = useAuthStore();
 const { t } = useI18n();
 
 const menuItems = [
-  // { name: 'Dashboard', icon: '▦', path: '/dashboard' },
   { name: "Students", icon: "♙", path: "/student" },
+  {
+    name: "Student Enrollment",
+    icon: "▤",
+    path: "/student-enrollment",
+    subMenu: true,
+  },
   { name: "Teachers", icon: "♟", path: "/teacher" },
   { name: "Guardians", icon: "♧", path: "/guardian" },
   { name: "Courses", icon: "▤", path: "/course" },
@@ -58,7 +63,10 @@ const goTo = (path: string) => {
         v-for="item in menuItems"
         :key="item.name"
         class="menu-item"
-        :class="{ active: item.name === 'Dashboard' }"
+        :class="{ 
+          active: router.currentRoute.value.path === item.path,
+          'sub-menu-item': item.subMenu
+        }"
         @click="goTo(item.path)"
       >
         <span class="menu-icon">{{ item.icon }}</span>
@@ -159,6 +167,16 @@ const goTo = (path: string) => {
   text-align: left;
   cursor: pointer;
   transition: 0.2s;
+}
+
+.sub-menu-item {
+  padding-left: 42px;
+  font-size: 15px;
+  color: #164b70;
+}
+
+.sub-menu-item .menu-icon {
+  font-size: 18px;
 }
 
 .menu-item:hover {
