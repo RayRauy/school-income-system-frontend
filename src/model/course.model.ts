@@ -1,3 +1,5 @@
+import type { TeacherModel } from "./teacher.model";
+
 
 export interface LevelTypeModel {
   id: number;
@@ -16,15 +18,6 @@ export interface CourseTypeRequest {
   name: string;
 }
 
-export interface TeacherModel {
-  id: number;
-  name: string;
-  gender: string;
-  dateOfBirth: string;
-  phone: string;
-  address: string;
-  status: boolean;
-}
 
 export interface CourseModel {
   id: number;
@@ -54,6 +47,3 @@ export interface CourseStatusRequest {
   status: boolean;
 }
 
-export interface AssignTeacherRequest {
-  teacherId: number;
-}

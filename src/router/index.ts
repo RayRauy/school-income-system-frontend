@@ -40,6 +40,10 @@ import LevelTypeCreateView from "@/views/levelType/LevelTypeCreateView.vue";
 
 import CreateStudentEnrollmentView from "@/views/studentEnrollment/CreateStudentEnrollmentView.vue";
 
+import TeacherView from "@/views/teacher/TeacherView.vue";
+import TeacherCreateView from "@/views/teacher/TeacherCreateView.vue";
+import TeacherUpdateView from "@/views/teacher/TeacherUpdateView.vue";
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -164,11 +168,27 @@ const router = createRouter({
         },
 
         // Teacher management
-        // {
-        //   path: "/teacher",
-        //   name: "teacher",
-        //   component: TeacherView,
-        // },
+        {
+          path: "/teacher",
+          name: "teacher",
+          component: () =>
+            import("@/views/teacher/TeacherView.vue"),
+        },
+        {
+          path: "/teacher/create",
+          name: "teacher-create",
+          component: () =>
+            import("@/views/teacher/TeacherCreateView.vue"),
+        },
+
+         {
+          path: "/teacher/:id/edit",
+          name: "teacher-update",
+          component: () =>
+            import("@/views/teacher/TeacherUpdateView.vue"),
+        },
+
+
 
         {
           path: "/course",

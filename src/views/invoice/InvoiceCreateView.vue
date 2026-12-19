@@ -9,24 +9,6 @@ import type { Student } from "@/model/student.model";
 import type { CourseModel } from "@/model/course.model";
 import type { InvoiceRequest } from "@/model/invoice.model";
 
-import {
-  getAllLevelTypes,
-} from "@/api/levelType";
-
-import {
-  getAllCourseTypes,
-} from "@/api/courseType";
-
-import type {
-  LevelTypeModel,
-  CourseTypeModel,
-} from "@/model/course.model";
-
-const levelTypes = ref<LevelTypeModel[]>([]);
-const courseTypes = ref<CourseTypeModel[]>([]);
-
-const selectedLevelTypeId = ref<number | null>(null);
-const selectedCourseTypeId = ref<number | null>(null);
 const selectedCourseId = ref<number | null>(null);
 
 const router = useRouter();
@@ -37,7 +19,6 @@ const courses = ref<CourseModel[]>([]);
 const loading = ref(false);
 const saving = ref(false);
 const errorMessage = ref("");
-const studentKeyword = ref("");
 
 const selectedCourseIds = ref<number[]>([]);
 
@@ -61,39 +42,18 @@ const form = ref<InvoiceRequest>({
 
 
 
-const fetchLevelTypes = async () => {
-  try {
-    const response = await getAllLevelTypes(0, 30);
-    levelTypes.value = response.data.data ?? [];
-  } catch (error) {
-    console.error("Failed to load level types:", error);
-  }
-};
-
-const fetchCourseTypes = async () => {
-  try {
-    const response = await getAllCourseTypes(0, 30);
-    courseTypes.value = response.data.data ?? [];
-  } catch (error) {
-    console.error("Failed to load course types:", error);
-  }
-};
-const filteredCourses = computed(() => {
-  if (
-    selectedLevelTypeId.value === null ||
-    selectedCourseTypeId.value === null
-  ) {
-    return [];
-  }
-
-  return courses.value.filter(
+// Courses already contain their Course Type and Level Type relationships.
+// The invoice form therefore needs only one Course dropdown.
+const availableCourses = computed(() =>
+  courses.value.filter(
     (course) =>
-      course.levelTypeId === selectedLevelTypeId.value &&
-      course.courseTypeId === selectedCourseTypeId.value &&
-      !selectedCourseIds.value.includes(course.id),
-  );
-});
+      course.status && !selectedCourseIds.value.includes(course.id),
+  ),
+);
 
+const selectedCourse = computed(() =>
+  courses.value.find((course) => course.id === selectedCourseId.value) ?? null,
+);
 
 const addSelectedCourse = () => {
   if (selectedCourseId.value === null) {
@@ -132,9 +92,7 @@ const courseSubtotal = computed(() =>
 
 const fetchStudents = async () => {
   try {
-    const response = await getStudents(0, 30, {
-      keyword: studentKeyword.value.trim() || undefined,
-    });
+    const response = await getStudents(0, 30, {});
 
     students.value = response.data ?? [];
   } catch (error) {
@@ -223,8 +181,6 @@ onMounted(async () => {
   await Promise.all([
     fetchStudents(),
     fetchCourses(),
-    fetchLevelTypes(),
-    fetchCourseTypes(),
   ]);
 
   loading.value = false;
@@ -285,125 +241,89 @@ onMounted(async () => {
 </div>
 
         <!-- Course Selection -->
-        
-<div class="form-section">
-  <h3>Select Courses</h3>
-  <p class="section-description">
-    Select level type, course type, and course to add courses to this invoice.
-  </p>
+        <div class="form-section">
+          <h3>Select Courses</h3>
+          <p class="section-description">
+            Choose a course. Its Course Type, Level Type, duration, and fee are
+            already connected to the course record.
+          </p>
 
-  <div class="course-filter-grid">
-    <!-- Level Type -->
-    <div class="form-group">
-      <label>Level Type</label>
-      <select v-model="selectedLevelTypeId">
-        <option :value="null" disabled>
-          Select Level Type
-        </option>
+          <div class="form-group course-select-group">
+            <label for="course">Course</label>
+            <select id="course" v-model.number="selectedCourseId">
+              <option :value="null" disabled>Select Course</option>
+              <option
+                v-for="course in availableCourses"
+                :key="course.id"
+                :value="course.id"
+              >
+                {{ course.name }} - ${{ Number(course.tuitionFee).toFixed(2) }}
+              </option>
+            </select>
+            <small v-if="availableCourses.length === 0" class="field-hint">
+              {{ availableCourses.length === 0 && selectedCourses.length === 0 ? "No active courses available." : "All active courses have been added." }}
+            </small>
+          </div>
 
-        <option
-          v-for="level in levelTypes"
-          :key="level.id"
-          :value="level.id"
-        >
-          {{ level.name }}
-        </option>
-      </select>
-    </div>
+          <div v-if="selectedCourse" class="selected-course-preview">
+            <strong>{{ selectedCourse.name }}</strong>
+            <div class="course-preview-details">
+              <span v-if="selectedCourse.levelTypeName">
+                Level Type: {{ selectedCourse.levelTypeName }}
+              </span>
+              <span v-if="selectedCourse.duration">
+                Duration: {{ selectedCourse.duration }} minutes
+              </span>
+              <strong>Fee: ${{ Number(selectedCourse.tuitionFee).toFixed(2) }}</strong>
+            </div>
+          </div>
 
-    <!-- Course Type -->
-    <div class="form-group">
-      <label>Course Type</label>
-      <select
-        v-model="selectedCourseTypeId"
-        :disabled="selectedLevelTypeId === null"
-      >
-        <option :value="null" disabled>
-          Select Course Type
-        </option>
+          <button
+            type="button"
+            class="add-course-button"
+            @click="addSelectedCourse"
+            :disabled="selectedCourseId === null"
+          >
+            + Add Course
+          </button>
 
-        <option
-          v-for="type in courseTypes"
-          :key="type.id"
-          :value="type.id"
-        >
-          {{ type.name }}
-        </option>
-      </select>
-    </div>
+          <!-- Added Courses -->
+          <div class="added-courses">
+            <h4>Added Courses ({{ selectedCourses.length }})</h4>
 
-    <!-- Course -->
-    <div class="form-group">
-      <label>Course</label>
-      <select
-        v-model="selectedCourseId"
-        :disabled="
-          selectedLevelTypeId === null ||
-          selectedCourseTypeId === null
-        "
-      >
-        <option :value="null" disabled>
-          Select Course
-        </option>
+            <div
+              v-if="selectedCourses.length === 0"
+              class="empty-course-message"
+            >
+              No courses added yet.
+            </div>
 
-        <option
-          v-for="course in filteredCourses"
-          :key="course.id"
-          :value="course.id"
-        >
-          {{ course.name }} - ${{ course.tuitionFee }}
-        </option>
-      </select>
-    </div>
-  </div>
+            <div
+              v-for="course in selectedCourses"
+              :key="course.id"
+              class="added-course-item"
+            >
+              <div class="added-course-info">
+                <strong>{{ course.name }}</strong>
+                <span>
+                  {{ course.levelTypeName }} · {{ course.duration }} minutes
+                </span>
+              </div>
 
-  <button
-    type="button"
-    class="add-course-button"
-    @click="addSelectedCourse"
-    :disabled="selectedCourseId === null"
-  >
-    + Add Course
-  </button>
+              <strong class="added-course-price">
+                ${{ course.tuitionFee.toFixed(2) }}
+              </strong>
 
-  <!-- Added Courses -->
-  <div class="added-courses">
-    <h4>Added Courses ({{ selectedCourses.length }})</h4>
-
-    <div
-      v-if="selectedCourses.length === 0"
-      class="empty-course-message"
-    >
-      No courses added yet.
-    </div>
-
-    <div
-      v-for="course in selectedCourses"
-      :key="course.id"
-      class="added-course-item"
-    >
-      <div class="added-course-info">
-        <strong>{{ course.name }}</strong>
-        <span>
-          {{ course.levelTypeName }} ·
-          {{ course.duration }} minutes
-        </span>
-      </div>
-
-      <strong class="added-course-price">
-        ${{ course.tuitionFee.toFixed(2) }}
-      </strong>
-
-      <button
-        type="button"
-        class="remove-course-button"
-        @click="removeSelectedCourse(course.id)"
-      >
-        Remove
-      </button>
-    </div>
-  </div>
-</div>
+              <button
+                type="button"
+                class="remove-course-button"
+                @click="removeSelectedCourse(course.id)"
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        </div>
 
 
         <!-- Invoice Information -->
@@ -790,6 +710,39 @@ onMounted(async () => {
   gap: 16px;
 }
 
+.field-hint {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.course-select-group {
+  max-width: 620px;
+}
+
+.selected-course-preview {
+  max-width: 620px;
+  padding: 14px 16px;
+  margin: 4px 0 18px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  color: #0f172a;
+}
+
+.course-preview-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 8px;
+  color: #475569;
+  font-size: 13px;
+}
+
+.course-preview-details strong {
+  color: #0369a1;
+}
+
 .add-course-button {
   padding: 10px 18px;
   margin-bottom: 22px;
@@ -869,6 +822,12 @@ onMounted(async () => {
   background: #fee2e2;
   color: #dc2626;
   cursor: pointer;
+}
+
+@media (max-width: 800px) {
+  .course-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 640px) {

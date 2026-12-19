@@ -46,6 +46,10 @@ const goBack = () => {
 <template>
   <div class="create-container">
     <div class="page-header">
+      <button class="back-button" @click="$router.push('/level-type')">
+          <i class="fas fa-arrow-left"></i>
+          ← Back
+        </button>
       <div>
         <h2>Create Level Type</h2>
         <p>Add a new level type to your school system.</p>
@@ -182,6 +186,25 @@ const goBack = () => {
   background: #cbd5e1;
 }
 
+.back-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  margin-left: auto;
+  background: #e8f4ff;
+  color: #2584c7;
+  border: 1px solid #c8e3f8;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.back-button:hover {
+  background: #d5ebfc;
+}
 .submit-button {
   background: #0ea5e9;
   color: white;
