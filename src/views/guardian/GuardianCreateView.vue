@@ -63,7 +63,7 @@ const saveGuardian = async () => {
     })
 
     // window.alert('Guardian created successfully.')
-    await router.push('/guardians')
+    await router.push('/guardian')
   } catch (error) {
     console.error(error)
     errorMessage.value = 'Unable to create guardian. Please try again.'
@@ -73,7 +73,7 @@ const saveGuardian = async () => {
 }
 
 const cancel = () => {
-  router.push('/guardians')
+  router.push('/guardian')
 }
 
 onMounted(fetchGuardianTypes)

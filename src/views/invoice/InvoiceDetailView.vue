@@ -169,6 +169,7 @@ onMounted(fetchInvoice)
           <thead>
             <tr>
               <th>No.</th>
+              <th>Name</th>
               <th>Level</th>
               <th>Duration</th>
               <th>Tuition Fee</th>
@@ -183,6 +184,8 @@ onMounted(fetchInvoice)
               :key="detail.id"
             >
               <td>{{ index + 1 }}</td>
+
+              <td>{{ detail.courseName }}</td>
 
               <td>{{ detail.levelName }}</td>
 

@@ -148,7 +148,7 @@ const handleLogin = async () => {
     );
 
     authStore.setAuth(response);
-    await router.push("/dashboard");
+    await router.push("/");
   } catch (error: any) {
     console.error("Login failed:", error);
 

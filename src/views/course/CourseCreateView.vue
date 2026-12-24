@@ -1,6 +1,6 @@
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, onMounted,computed } from "vue";
 import { useRouter } from "vue-router";
 import type {
   CourseRequest,
@@ -8,9 +8,13 @@ import type {
   CourseTypeModel,
 } from "@/model/course.model";
 
-import { createCourse } from "@/api/course";
+import { createCourse, assignTeacher } from "@/api/course";
 import { getAllLevelTypes } from "@/api/levelType";
 import { getAllCourseTypes } from "@/api/courseType";
+
+import type { TeacherModel } from "@/model/teacher.model";
+
+import { getAllTeachers } from "@/api/teacher";
 
 const router = useRouter();
 
@@ -56,19 +60,53 @@ const fetchDropdowns = async () => {
   loading.value = true;
 
   try {
-    const [levels, types] = await Promise.all([
+    const [levels, types, teacherData] = await Promise.all([
       getAllLevelTypes(),
       getAllCourseTypes(),
+      getAllTeachers(),
     ]);
 
     levelTypes.value = levels.data.data ?? [];
     courseTypes.value = types.data.data ?? [];
+    teachers.value = teacherData ?? [];
 
   } catch (error) {
     console.error("Failed to load dropdown data:", error);
-    errorMessage.value = "Unable to load course types or levels.";
+    errorMessage.value =
+      "Unable to load course options or teachers.";
   } finally {
     loading.value = false;
+  }
+};
+
+const teachers = ref<TeacherModel[]>([]);
+
+const selectedTeacherIds = ref<number[]>([]);
+
+const teacherSearch = ref("");
+
+const showTeacherDropdown = ref(false);
+
+const filteredTeachers = computed(() => {
+  return teachers.value.filter((teacher) =>
+    teacher.name
+      .toLowerCase()
+      .includes(teacherSearch.value.toLowerCase())
+  );
+});
+
+const selectedTeachers = computed(() => {
+  return teachers.value.filter((teacher) =>
+    selectedTeacherIds.value.includes(teacher.id)
+  );
+});
+
+const toggleTeacher = (teacherId: number) => {
+  if (selectedTeacherIds.value.includes(teacherId)) {
+    selectedTeacherIds.value =
+      selectedTeacherIds.value.filter((id) => id !== teacherId);
+  } else {
+    selectedTeacherIds.value.push(teacherId);
   }
 };
 
@@ -95,7 +133,16 @@ const handleSubmit = async () => {
   saving.value = true;
 
   try {
-    await createCourse(form.value);
+      const createdCourse = await createCourse(form.value);
+
+// Assign selected teachers to the newly created course
+if (selectedTeacherIds.value.length > 0) {
+  await Promise.all(
+    selectedTeacherIds.value.map((teacherId) =>
+      assignTeacher(createdCourse.id, { teacherId })
+    )
+  );
+}
 
     // window.alert("Course created successfully!");
     router.push("/course");
@@ -193,6 +240,88 @@ onMounted(fetchDropdowns);
             </select>
           </div>
         </div>
+        <!-- Assign Teachers -->
+<div class="form-group">
+  <label>Assign Teachers</label>
+
+  <div class="teacher-dropdown">
+
+    <!-- Dropdown button -->
+    <button
+      type="button"
+      class="teacher-dropdown-button"
+      @click="showTeacherDropdown = !showTeacherDropdown"
+    >
+      <span>
+        {{
+          selectedTeacherIds.length > 0
+            ? `${selectedTeacherIds.length} teacher(s) selected`
+            : "Select teachers"
+        }}
+      </span>
+
+      <span>{{ showTeacherDropdown ? "▲" : "▼" }}</span>
+    </button>
+
+    <!-- Dropdown content -->
+    <div v-if="showTeacherDropdown" class="teacher-dropdown-content">
+
+      <!-- Search teacher -->
+      <input
+        v-model="teacherSearch"
+        type="text"
+        placeholder="Search teacher..."
+        class="teacher-search"
+      />
+
+      <!-- Teacher list -->
+      <div
+        v-for="teacher in filteredTeachers"
+        :key="teacher.id"
+        class="teacher-option"
+      >
+        <label>
+          <input
+            type="checkbox"
+            :checked="selectedTeacherIds.includes(teacher.id)"
+            @change="toggleTeacher(teacher.id)"
+          />
+
+          <span>{{ teacher.name }}</span>
+        </label>
+      </div>
+
+      <div
+        v-if="filteredTeachers.length === 0"
+        class="no-teachers"
+      >
+        No teachers found.
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Selected teachers -->
+  <div
+    v-if="selectedTeachers.length > 0"
+    class="selected-teachers"
+  >
+    <span
+      v-for="teacher in selectedTeachers"
+      :key="teacher.id"
+      class="teacher-tag"
+    >
+      {{ teacher.name }}
+
+      <button
+        type="button"
+        @click="toggleTeacher(teacher.id)"
+      >
+        ×
+      </button>
+    </span>
+  </div>
+</div>
 
         <!-- Course schedule -->
         <div class="form-row">
@@ -435,5 +564,101 @@ onMounted(fetchDropdowns);
     grid-template-columns: 1fr;
     gap: 0;
   }
+
+}
+
+.teacher-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.teacher-dropdown-button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 13px;
+  border: 1px solid #dce7f3;
+  border-radius: 8px;
+  background: white;
+  color: #36516e;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.teacher-dropdown-content {
+  margin-top: 5px;
+  padding: 10px;
+  border: 1px solid #dce7f3;
+  border-radius: 8px;
+  background: white;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.teacher-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  margin-bottom: 8px;
+  border: 1px solid #dce7f3;
+  border-radius: 6px;
+  outline: none;
+}
+
+.teacher-option {
+  padding: 9px;
+  border-radius: 6px;
+}
+
+.teacher-option:hover {
+  background: #f0f7ff;
+}
+
+.teacher-option label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: #36516e;
+  font-size: 14px;
+}
+
+.teacher-option input {
+  width: auto;
+  cursor: pointer;
+}
+
+.selected-teachers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.teacher-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #e8f4ff;
+  color: #247bb8;
+  font-size: 13px;
+}
+
+.teacher-tag button {
+  border: none;
+  background: transparent;
+  color: #247bb8;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.no-teachers {
+  padding: 12px;
+  text-align: center;
+  color: #8998aa;
+  font-size: 13px;
 }
 </style>

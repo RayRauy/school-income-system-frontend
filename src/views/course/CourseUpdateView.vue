@@ -1,17 +1,19 @@
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, onMounted ,computed} from "vue";
 import { useRoute, useRouter } from "vue-router";
-
+import type { TeacherModel } from "@/model/teacher.model";
 import type {
   CourseRequest,
   LevelTypeModel,
   CourseTypeModel,
 } from "@/model/course.model";
 
-import { getCourseById, updateCourse } from "@/api/course";
+import { getCourseById, updateCourse , assignTeacher,
+  unassignTeacher,} from "@/api/course";
 import { getAllLevelTypes } from "@/api/levelType";
 import { getAllCourseTypes } from "@/api/courseType";
+import { getAllTeachers } from "@/api/teacher";
 
 const route = useRoute();
 const router = useRouter();
@@ -34,20 +36,54 @@ const loading = ref(false);
 const saving = ref(false);
 const errorMessage = ref("");
 
+
+const teachers = ref<TeacherModel[]>([]);
+
+const selectedTeacherIds = ref<number[]>([]);
+const originalTeacherIds = ref<number[]>([]);
+
+const teacherSearch = ref("");
+const showTeacherDropdown = ref(false);
+
+const filteredTeachers = computed(() => {
+  return teachers.value.filter((teacher) =>
+    teacher.name
+      .toLowerCase()
+      .includes(teacherSearch.value.toLowerCase())
+  );
+});
+
+const selectedTeachers = computed(() => {
+  return teachers.value.filter((teacher) =>
+    selectedTeacherIds.value.includes(teacher.id)
+  );
+});
+
+const toggleTeacher = (teacherId: number) => {
+  if (selectedTeacherIds.value.includes(teacherId)) {
+    selectedTeacherIds.value = selectedTeacherIds.value.filter(
+      (id) => id !== teacherId
+    );
+  } else {
+    selectedTeacherIds.value.push(teacherId);
+  }
+};
 // Load course information and dropdown options
 const fetchCourseData = async () => {
   loading.value = true;
   errorMessage.value = "";
 
   try {
-    const [course, levels, types] = await Promise.all([
+    const [course, levels, types,teacherData] = await Promise.all([
       getCourseById(courseId),
       getAllLevelTypes(),
       getAllCourseTypes(),
+      getAllTeachers(),
     ]);
 
-    levelTypes.value = levels;
-    courseTypes.value = types;
+    levelTypes.value = levels.data.data ?? [];
+    courseTypes.value = types.data.data ?? [];
+    teachers.value = teacherData;
 
     form.value = {
       name: course.name,
@@ -57,6 +93,11 @@ const fetchCourseData = async () => {
       levelTypeId: course.levelTypeId,
       courseTypeId: course.courseTypeId,
     };
+    originalTeacherIds.value = (course.teachers ?? []).map(
+  (teacher) => teacher.id
+);
+
+selectedTeacherIds.value = [...originalTeacherIds.value];
   } catch (error) {
     console.error("Failed to load course:", error);
     errorMessage.value = "Unable to load course information.";
@@ -87,7 +128,34 @@ const handleSubmit = async () => {
   saving.value = true;
 
   try {
-    await updateCourse(courseId, form.value);
+    // Update course information
+await updateCourse(courseId, form.value);
+
+// Find newly selected teachers
+const teachersToAssign = selectedTeacherIds.value.filter(
+  (id) => !originalTeacherIds.value.includes(id)
+);
+
+// Find removed teachers
+const teachersToUnassign = originalTeacherIds.value.filter(
+  (id) => !selectedTeacherIds.value.includes(id)
+);
+
+// Assign new teachers
+await Promise.all(
+  teachersToAssign.map((teacherId) =>
+    assignTeacher(courseId, { teacherId })
+  )
+);
+
+// Remove unselected teachers
+await Promise.all(
+  teachersToUnassign.map((teacherId) =>
+    unassignTeacher(courseId, { teacherId })
+  )
+);
+
+router.push("/course");
 
     // window.alert("Course updated successfully!");
     router.push("/course");
@@ -181,6 +249,65 @@ onMounted(fetchCourseData);
             </select>
           </div>
         </div>
+        <!-- Teacher Selection -->
+<div class="form-group">
+  <label>Assign Teachers</label>
+
+  <div class="teacher-dropdown">
+    <button
+      type="button"
+      class="teacher-dropdown-button"
+      @click="showTeacherDropdown = !showTeacherDropdown"
+    >
+      {{ selectedTeacherIds.length }} teacher(s) selected
+      <span>▼</span>
+    </button>
+
+    <div v-if="showTeacherDropdown" class="teacher-dropdown-content">
+      <input
+        v-model="teacherSearch"
+        type="text"
+        class="teacher-search"
+        placeholder="Search teacher..."
+      />
+
+      <label
+        v-for="teacher in filteredTeachers"
+        :key="teacher.id"
+        class="teacher-option"
+      >
+        <input
+          type="checkbox"
+          :checked="selectedTeacherIds.includes(teacher.id)"
+          @change="toggleTeacher(teacher.id)"
+        />
+
+        <span>{{ teacher.name }}</span>
+      </label>
+
+      <p v-if="filteredTeachers.length === 0" class="no-teachers">
+        No teachers found.
+      </p>
+    </div>
+  </div>
+
+  <div v-if="selectedTeachers.length" class="selected-teachers">
+    <span
+      v-for="teacher in selectedTeachers"
+      :key="teacher.id"
+      class="teacher-tag"
+    >
+      {{ teacher.name }}
+
+      <button
+        type="button"
+        @click="toggleTeacher(teacher.id)"
+      >
+        ×
+      </button>
+    </span>
+  </div>
+</div>
 
         <div class="form-row">
           <div class="form-group">
@@ -419,5 +546,92 @@ onMounted(fetchCourseData);
     grid-template-columns: 1fr;
     gap: 0;
   }
+}
+
+.teacher-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.teacher-dropdown-button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid #dce7f3;
+  border-radius: 8px;
+  background: white;
+  color: #36516e;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.teacher-dropdown-content {
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid #dce7f3;
+  border-radius: 8px;
+  background: white;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.teacher-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px solid #dce7f3;
+  border-radius: 7px;
+  outline: none;
+}
+
+.teacher-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 5px;
+  color: #45617f;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.teacher-option input {
+  width: auto;
+  cursor: pointer;
+}
+
+.selected-teachers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.teacher-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: #eaf4ff;
+  color: #3989ce;
+  font-size: 13px;
+}
+
+.teacher-tag button {
+  border: none;
+  background: transparent;
+  color: #d34b4b;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.no-teachers {
+  padding: 10px;
+  color: #8998aa;
+  font-size: 13px;
+  text-align: center;
 }
 </style>

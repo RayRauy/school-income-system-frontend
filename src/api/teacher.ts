@@ -1,6 +1,8 @@
 
 import api from "@/api/axios";
-import type { TeacherModel } from "@/model/course.model";
+import type { TeacherModel
+  
+ } from "@/model/teacher.model";
 
 interface BaseApi<T> {
   data: T;

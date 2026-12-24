@@ -3,6 +3,7 @@ export interface InvoiceDetailModel {
   id: number
   courseId: number
   invoiceId: number
+  courseName: string
   levelName: string
   durationMinutes: number
   tuitionFee: number

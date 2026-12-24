@@ -85,7 +85,7 @@ const resetFilters = async () => {
 
 // Navigate to Create
 const goToCreate = () => {
-  router.push('/guardians/create')
+  router.push('/guardian/create')
 }
 
 // Navigate to Update

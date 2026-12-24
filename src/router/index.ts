@@ -3,7 +3,6 @@ import { useAuthStore } from "@/stores/auth";
 
 import LoginView from "@/views/LoginView.vue";
 import DashboardView from "@/views/DashboardView.vue";
-import GuardianTypeView from "@/views/guardianType/GuardianTypeView.vue";
 
 import UserView from "@/views/user/UserView.vue";
 import UserCreateView from "@/views/user/UserCreateView.vue";
@@ -12,6 +11,9 @@ import UserUpdateView from "@/views/user/UserUpdateView.vue";
 import RoleView from "@/views/role/RoleView.vue";
 import RoleCreateView from "@/views/role/RoleCreateView.vue";
 import RoleUpdateView from "@/views/role/RoleUpdateView.vue";
+
+
+import GuardianTypeView from "@/views/guardianType/GuardianTypeView.vue";
 import GuardianTypeCreateView from "@/views/guardianType/GuardianTypeCreateView.vue";
 import GuardianTypeUpdateView from "@/views/guardianType/GuardianTypeUpdateView.vue";
 
@@ -26,11 +28,9 @@ import InvoiceUpdateView from "@/views/invoice/InvoiceUpdateView.vue";
 
 import CourseCreateView from "@/views/course/CourseCreateView.vue";
 import CourseView from "../views/course/CourseView.vue";
-
 import CourseUpdateView from "@/views/course/CourseUpdateView.vue";
 
 import CourseTypeView from "@/views/courseType/CourseTypeView.vue";
-
 import CourseTypeCreateView from "@/views/courseType/CourseTypeCreateView.vue";
 import CourseTypeUpdateView from "@/views/courseType/CourseTypeUpdateView.vue";
 
@@ -43,6 +43,12 @@ import CreateStudentEnrollmentView from "@/views/studentEnrollment/CreateStudent
 import TeacherView from "@/views/teacher/TeacherView.vue";
 import TeacherCreateView from "@/views/teacher/TeacherCreateView.vue";
 import TeacherUpdateView from "@/views/teacher/TeacherUpdateView.vue";
+
+import PermissionView from "@/views/permission/PermissionView.vue";
+import PermissionCreateView from "@/views/permission/PermissionCreateView.vue";
+import PermissionUpdateView from "@/views/permission/PermissionUpdateView.vue";
+
+
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -58,7 +64,7 @@ const router = createRouter({
       component: () => import("../layout/MainLayout.vue"),
       children: [
         {
-          path: "/dashboard",
+          path: "/",
           name: "dashboard",
           component: () => import("../views/DashboardView.vue"),
         },
@@ -102,7 +108,7 @@ const router = createRouter({
           component: () => import("../views/guardian/GuardianView.vue"),
         },
         {
-          path: "/guardians/create",
+          path: "/guardian/create",
           name: "guardian-create",
           component: () => import("../views/guardian/GuardianCreateView.vue"),
         },
@@ -252,12 +258,25 @@ const router = createRouter({
           component: InvoiceView,
         },
 
-        // Reports
-        // {
-        //   path: "/report",
-        //   name: "report",
-        //   component: ReportView,
-        // },
+        // Permission
+        {
+          path: "/permission",
+          name: "permission",
+          component: ()  => import("@/views/permission/PermissionView.vue"),
+        },
+
+         {
+          path: "/permission/create",
+          name: "CreatePermission",
+          component: ()  => import("@/views/permission/PermissionCreateView.vue"),
+        },
+
+          {
+          path: "/permission/:id/edit",
+          name: "UpdatePermission",
+          component: ()  => import("@/views/permission/PermissionUpdateView.vue"),
+        },
+
 
         {
           path: "/invoices/create",

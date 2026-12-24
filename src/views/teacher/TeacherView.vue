@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
-import type { TeacherModel } from "@/model/course.model";
+import type { TeacherModel } from "@/model/teacher.model";
 import {
   getAllTeachers,
   deleteTeacher,
